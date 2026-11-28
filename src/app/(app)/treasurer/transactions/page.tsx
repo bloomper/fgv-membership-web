@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Card, CardContent } from "@bloomper/fgv-web-ui/ui/card";
-import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
-import { TransactionForm } from "@/components/treasurer/transaction-form.client";
+import { Upload } from "lucide-react";
+import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
+import { Button } from "@bloomper/fgv-web-ui/ui/button";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { ReportedTable, TransactionsTable } from "@/components/treasurer/transactions-tables.client";
 import { getTransactionSuggestions, getUnmatchedTransactions } from "@/lib/bank/bank.server";
 import { getWaitingRequests } from "@/lib/payments/payments.server";
-import { formatAmount, formatDate } from "@/utils/format";
+import { formatAmount } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
-/** Incoming bank transactions that nothing has been matched to. */
+/** Incoming bank transactions that nothing has been matched to, and reported payments that wait to be found. */
 export default async function TransactionsPage() {
   return withPolicyPage(Policies.treasurer.requireTreasurer, async () => {
     const t = await getTranslations("Bank");
@@ -23,63 +24,53 @@ export default async function TransactionsPage() {
     const reported = waiting.filter((request) => request.status === "REPORTED");
 
     return (
-      <Page variant="content">
+      <Page>
         <PageHeader
           title={t("transactionsTitle")}
-          description={
-            <>
-              {t("transactionsIntro")}{" "}
-              <Link
-                className="text-link hover:text-link/80"
-                href="/treasurer/import"
-              >
-                {t("importTitle")}
-              </Link>
-            </>
+          description={t("transactionsIntro")}
+          actions={
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href="/treasurer/import" />}
+            >
+              <Upload />
+              {t("importTitle")}
+            </Button>
           }
         />
-        {transactions.length === 0 ? (
-          <DataEmpty
-            title={t("noTransactions")}
-            description=""
+        <section className="space-y-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold">{t("transactionsHeading")}</h2>
+            {transactions.length > 0 && <Badge>{transactions.length}</Badge>}
+          </div>
+          <TransactionsTable
+            options={options}
+            rows={transactions.map((transaction, index) => ({
+              id: transaction.id,
+              bookedOn: transaction.bookedOn,
+              amount: transaction.amount,
+              payer: transaction.payer ?? null,
+              text: transaction.text ?? null,
+              suggested: suggestions[index].map((suggestion) => ({ id: suggestion.requestId, why: suggestion.why })),
+            }))}
           />
-        ) : (
-          <ul className="space-y-4">
-            {transactions.map((transaction, index) => (
-              <li key={transaction.id}>
-                <Card>
-                  <CardContent className="space-y-3">
-                    <p>
-                      {formatDate(transaction.bookedOn)} –{" "}
-                      <span className="font-semibold">{formatAmount(transaction.amount)}</span> –{" "}
-                      {transaction.payer ?? ""}
-                      {transaction.text ? ` – ${transaction.text}` : ""}
-                    </p>
-                    <TransactionForm
-                      id={transaction.id}
-                      options={options}
-                      suggested={suggestions[index].map((s) => ({ id: s.requestId, why: s.why }))}
-                    />
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        )}
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold">{t("reportedWithoutMatch")}</h2>
-          {reported.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{t("none")}</p>
-          ) : (
-            <ul className="space-y-1">
-              {reported.map((request) => (
-                <li key={request.id}>
-                  {request.reference} – {request.spexareName ?? "?"} – {formatAmount(request.amount)}
-                  {request.paidBy ? ` (${request.paidBy})` : ""}
-                </li>
-              ))}
-            </ul>
-          )}
+        </section>
+        <section className="space-y-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold">{t("reportedWithoutMatch")}</h2>
+            {reported.length > 0 && <Badge variant="secondary">{reported.length}</Badge>}
+          </div>
+          <ReportedTable
+            rows={reported.map((request) => ({
+              id: request.id,
+              reference: request.reference,
+              name: request.spexareName ?? "?",
+              amount: request.amount - request.paid,
+              paidBy: request.paidBy ?? null,
+              reportedAt: request.reportedAt ?? null,
+            }))}
+          />
         </section>
       </Page>
     );

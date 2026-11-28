@@ -311,6 +311,10 @@ function handleGraphql(raw, res, authorization) {
   if (query.includes("sendRenewals(")) {
     data.sendRenewals = { sent: 1, skipped: 1 };
   }
+  if (query.includes("auditActions")) {
+    data.auditActions = ["ACCESS_ACCESS", "JOB_RUN"];
+    data.auditActors = [{ id: "user-1", name: "Greta Test" }];
+  }
   if (query.includes("auditLog")) {
     data.auditLog = [
       {

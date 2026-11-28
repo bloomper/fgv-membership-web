@@ -86,7 +86,7 @@
     "manageUsers": "Hantera användare",
     "login": "Logga in",
     "register": "Skapa konto",
-    "mustBeLoggedIn": "Logga in eller skapa ett konto för att använda Medlemskap. FGV:s medlemskap och användarkonton finns här.",
+    "mustBeLoggedIn": "Logga in eller skapa ett konto för att använda Medlemskap.",
     "membershipTitle": "Mitt medlemskap",
     "membershipText": "Se dina medlemskap och betala medlemsavgiften.",
     "boardTitle": "Styrelsen",
@@ -216,7 +216,6 @@
   "Pay": {
     "title": "Betala medlemsavgift",
     "intro": "Välj vilket medlemskap du vill betala för. År som du redan är medlem för visas inte.",
-    "noFees": "Inga avgifter är öppna för betalning just nu.",
     "total": "Summa",
     "submit": "Gå vidare till betalning",
     "payTitle": "Betala din medlemsavgift",
@@ -267,7 +266,7 @@
     "lifeFrom": "livstid från {year}",
     "status": {
       "OPEN": "Ej betalt",
-      "REPORTED": "Betalaren säger sig ha betalat"
+      "REPORTED": "Medlemmen säger sig ha betalat"
     },
     "paidBy": "betalat av {name}",
     "date": "Datum",
@@ -333,15 +332,32 @@
     "restored": "Avgiften erbjuds igen.",
     "retiredDone": "Avgiften har tagits ur bruk.",
     "retired": "Ur bruk",
-    "current": "I år",
-    "upcoming": "Kommande",
     "copied": "{count, plural, =0 {{year} har redan alla avgifter.} one {# avgift har lagts till för {year}.} other {# avgifter har lagts till för {year}.}}",
     "copyTo": "Kopiera till {year}",
     "noneYet": "Lägg till en avgift för att medlemmar ska kunna betala.",
     "lifetimeTitle": "Livstidsmedlemskap",
-    "olderYears": "{count, plural, one {# äldre år} other {# äldre år}}",
     "editTitle": "Redigera avgift",
-    "dialogHint": "Namnen visas för medlemmarna när de betalar. Ett belopp i hela kronor."
+    "dialogHint": "Namnen visas för medlemmarna när de betalar. Ett belopp i hela kronor.",
+    "fees": "Avgifter",
+    "status": "Status",
+    "yearStates": {
+      "current": "I år",
+      "upcoming": "Kommande",
+      "offered": "Erbjuds",
+      "partly": "Delvis ur bruk",
+      "retired": "Ur bruk"
+    },
+    "yearMenu": "Åtgärder för {year}",
+    "addForYear": "Lägg till avgift för {year}",
+    "retireYear": "Ta hela året ur bruk",
+    "restoreYear": "Erbjud hela året igen",
+    "yearRetired": "Alla avgifter för {year} har tagits ur bruk.",
+    "yearRestored": "Alla avgifter för {year} erbjuds igen.",
+    "fromYear": "från {year}",
+    "offered": "Erbjuds",
+    "yearsTitle": "År",
+    "feesTitle": "Alla avgifter",
+    "searchPlaceholder": "Sök namn…"
   },
   "Defaults": {
     "title": "Standardbehörighet",
@@ -354,7 +370,7 @@
     },
     "profileHints": {
       "MEMBER": "Allt som medlemmar använder, utom det som lämnas utanför här.",
-      "SUPPORT": "Ett stödmedlemskap ger mindre: som standard Användare i Spexipedia, Spexflix, Spexgram och Spexify."
+      "SUPPORT": "Ett stödmedlemskap ger mindre: som standard Användare i Medlemskap, Spexipedia, Spexflix, Spexgram och Spexify."
     },
     "saved": "Sparat."
   },
@@ -373,7 +389,7 @@
     "errors": "Filen kunde inte läsas, ingenting importerades:",
     "toTransactions": "Till transaktionerna",
     "transactionsTitle": "Transaktioner att matcha",
-    "transactionsIntro": "Inkommande transaktioner som inget har matchats mot. Kryssa i begäran eller begäranden som pengarna gällde (två medlemmar kan ha betalat ihop), eller avfärda en transaktion som inte är en medlemsbetalning.",
+    "transactionsIntro": "Inkommande transaktioner som inget har matchats mot. Matcha en mot den eller de begäranden som pengarna gällde (två medlemmar kan ha betalat ihop), eller avfärda den om den inte är en medlemsbetalning.",
     "noTransactions": "Inga transaktioner väntar på matchning.",
     "pickRequests": "Begäranden som väntar på betalning",
     "reported": "anmäld",
@@ -382,11 +398,26 @@
     "match": "Matcha",
     "dismiss": "Ingen medlemsbetalning",
     "confirmDismiss": "Avfärda transaktionen? Dess text och betalare raderas.",
-    "reportedWithoutMatch": "Anmälda betalningar som väntar på att hittas, äldst först",
+    "reportedWithoutMatch": "Anmälda betalningar som väntar på att hittas",
     "none": "Inga.",
     "matched": "Transaktionen har matchats.",
     "dismissed": "Transaktionen har avfärdats.",
-    "imported": "Kontoutdraget har importerats."
+    "imported": "Kontoutdraget har importerats.",
+    "transactionsHeading": "Transaktioner",
+    "date": "Datum",
+    "amount": "Belopp",
+    "payer": "Betalare",
+    "text": "Text",
+    "suggestions": "Förslag",
+    "suggestionCount": "{count, plural, one {# förslag} other {# förslag}}",
+    "matchFor": "Matcha transaktionen på {amount}",
+    "matchTitle": "Matcha {amount}",
+    "searchTransactions": "Sök betalare eller text…",
+    "reference": "Referens",
+    "member": "Medlem",
+    "paidBy": "betalat av {name}",
+    "reportedOn": "Anmäld",
+    "searchReported": "Sök referens eller namn…"
   },
   "Formats": {
     "title": "Bankformat",
@@ -616,15 +647,53 @@
     "runNow": "Kör nu"
   },
   "Audit": {
-    "title": "Granskningslogg",
-    "intro": "Vem som ändrade vad, senaste först, även ändringar av användares behörighet.",
+    "title": "Ändringslogg",
+    "intro": "Alla ändringar, senaste först, även ändringar av användares behörighet.",
     "when": "När",
     "who": "Vem",
-    "what": "Vad",
+    "what": "Händelse",
     "subject": "Gäller",
     "detail": "Detaljer",
-    "newer": "Nyare",
-    "older": "Äldre"
+    "filters": "Filtrera ändringsloggen",
+    "search": "Sök i det som ändrades…",
+    "allActions": "Alla händelser",
+    "period": "Period",
+    "untilNow": "i dag",
+    "pickStart": "Välj första dagen.",
+    "pickEnd": "Välj sista dagen, eller stäng för att se fram till i dag.",
+    "noMatch": "Inga ändringar matchar filtret",
+    "empty": "Inga ändringar än",
+    "actions": {
+      "ACCESS_ACCESS": "Behörighet ändrad",
+      "ACCESS_ACTIVATE": "Konto aktiverat",
+      "ACCESS_DEACTIVATE": "Konto avaktiverat",
+      "ACCESS_REJECT": "Konto avvisat",
+      "APPLICATION_ACCEPTED": "Ansökan godkänd",
+      "APPLICATION_REJECTED": "Ansökan avslagen",
+      "BANK_FORMAT_DELETED": "Bankformat borttaget",
+      "BANK_FORMAT_SAVED": "Bankformat sparat",
+      "DEFAULT_ACCESS_SET": "Standardbehörighet ändrad",
+      "FAMILY_MEMBERS_ADDED": "Familjemedlemmar tillagda",
+      "FEE_ADDED": "Avgift tillagd",
+      "FEE_CHANGED": "Avgift ändrad",
+      "FEE_RETIRED": "Avgift tagen ur bruk",
+      "FEE_RESTORED": "Avgift erbjuds igen",
+      "JOB_RUN": "Underhållsjobb kört",
+      "MIGRATED": "Medlemskap migrerat",
+      "MIGRATION_REMOVED": "Migrering borttagen",
+      "PAYMENT_LINK": "Betalningslänk skickad",
+      "PAYMENT_RECORDED": "Betalning registrerad",
+      "PAYMENT_UNDONE": "Betalning ångrad",
+      "PAYMENT_WITHOUT_REQUEST": "Betalning utan begäran",
+      "RENEWAL_REMINDERS": "Förnyelsepåminnelser skickade",
+      "REQUEST_CANCELLED": "Begäran avbruten",
+      "REVIVAL_PAYMENT_REQUEST": "Begäran från en nyuppsättning",
+      "SETTINGS_SAVED": "Inställningar sparade",
+      "STATEMENT_IMPORTED": "Kontoutdrag importerat",
+      "TRANSACTION_DISMISSED": "Transaktion avfärdad",
+      "TRANSACTION_MATCHED": "Transaktion matchad",
+      "WAIVER": "Medlemskap beviljat"
+    }
   },
   "Nav": {
     "home": "Hem",
@@ -644,7 +713,7 @@
     "bankFormats": "Bankformat",
     "settings": "Inställningar",
     "maintenance": "Underhåll",
-    "audit": "Granskningslogg"
+    "audit": "Ändringslogg"
   },
   "Errors": {
     "CONFLICT": "Någon annan har ändrat detta. Ladda om och försök igen.",

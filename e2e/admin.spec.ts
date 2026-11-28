@@ -83,7 +83,7 @@ test("the other administration pages open", async ({ page }) => {
     ["/admin/defaults", "Standardbehörighet"],
     ["/admin/bank-formats", "Bankformat"],
     ["/admin/maintenance", "Underhåll"],
-    ["/admin/audit", "Granskningslogg"],
+    ["/admin/audit", "Ändringslogg"],
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();

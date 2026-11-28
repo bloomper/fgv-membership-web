@@ -54,6 +54,26 @@ export async function copyFeesAction(fromYear: number): Promise<ActionResult<num
   );
 }
 
+/**
+ * Takes all of a year's fees out of use, or offers them all again, in one go. Life fees are not a year's. The answer is
+ * how many were changed.
+ */
+export async function retireYearAction(year: number, retired: boolean): Promise<ActionResult<number>> {
+  return withPolicyAction(Policies.admin.requireAdmin, () =>
+    toActionResult(async () => {
+      const fees = (await getAllFeeLevels()).filter(
+        (fee) => fee.year === year && !fee.lifetime && fee.retired !== retired
+      );
+
+      for (const fee of fees) {
+        await retireFeeLevel(fee.id, retired);
+      }
+      revalidatePath("/admin/fees");
+      return fees.length;
+    })
+  );
+}
+
 export async function retireFeeAction(id: string, retired: boolean): Promise<ActionResult<null>> {
   return withPolicyAction(Policies.admin.requireAdmin, () =>
     toActionResult(async () => {

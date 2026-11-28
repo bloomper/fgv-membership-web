@@ -12,11 +12,17 @@ import { Checklist } from "@/components/checklist.client";
 const saveFeeAction = vi.hoisted(() => vi.fn());
 const retireFeeAction = vi.hoisted(() => vi.fn());
 const copyFeesAction = vi.hoisted(() => vi.fn());
+const retireYearAction = vi.hoisted(() => vi.fn());
 const saveSettingsAction = vi.hoisted(() => vi.fn());
 const setDefaultAccessAction = vi.hoisted(() => vi.fn());
 const setAccessAction = vi.hoisted(() => vi.fn());
 
-vi.mock("@/app/(app)/admin/fees/actions.server", () => ({ saveFeeAction, retireFeeAction, copyFeesAction }));
+vi.mock("@/app/(app)/admin/fees/actions.server", () => ({
+  saveFeeAction,
+  retireFeeAction,
+  copyFeesAction,
+  retireYearAction,
+}));
 vi.mock("@/app/(app)/admin/settings/actions.server", () => ({ saveSettingsAction }));
 vi.mock("@/app/(app)/admin/defaults/actions.server", () => ({ setDefaultAccessAction }));
 vi.mock("@/app/(app)/admin/users/actions.server", () => ({
@@ -127,33 +133,61 @@ describe("FeesOverview", () => {
     },
   ];
 
-  it("groups the fees by year, newest first, with the life fee apart and retired years folded away", () => {
+  const render2026 = () =>
     render(
       <FeesOverview
         fees={fees}
         thisYear={2026}
       />
     );
+  const [yearsTable, feesTable] = [0, 1].map((index) => () => screen.getAllByRole("table")[index]);
 
-    const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+  it("lists each year once, newest first, and every fee, the life fee included", () => {
+    render2026();
 
-    expect(headings).toEqual(["lifetimeTitle", "2027", "2026"]);
-    expect(screen.queryByText("Medlem 2023")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /olderYears/ })).toBeInTheDocument();
+    const years = within(yearsTable())
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => within(row).getAllByRole("cell")[0].textContent);
+
+    expect(years).toEqual(["2027", "2026", "2023"]);
+    for (const name of ["Medlem 2027", "Familj 2026", "Medlem 2023", "Livstid"]) {
+      expect(within(feesTable()).getByText(name)).toBeInTheDocument();
+    }
   });
 
-  it("copies the latest year's fees to the next year", async () => {
+  it("shows a year's fees when the year is picked", async () => {
+    render2026();
+
+    await userEvent.click(within(yearsTable()).getByText("2026"));
+
+    expect(within(feesTable()).getByText("Medlem 2026")).toBeInTheDocument();
+    expect(within(feesTable()).queryByText("Medlem 2027")).not.toBeInTheDocument();
+    expect(within(feesTable()).queryByText("Livstid")).not.toBeInTheDocument();
+  });
+
+  it("takes a whole year out of use, or copies it to the next year, from the year's menu", async () => {
+    retireYearAction.mockResolvedValue({ ok: true, data: 2 });
     copyFeesAction.mockResolvedValue({ ok: true, data: 1 });
-    render(
-      <FeesOverview
-        fees={fees}
-        thisYear={2026}
-      />
-    );
+    render2026();
 
-    await userEvent.click(screen.getByRole("button", { name: /copyTo/ }));
+    await userEvent.click(screen.getByRole("button", { name: /yearMenu.*2026/ }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "retireYear" }));
+    await waitFor(() => expect(retireYearAction).toHaveBeenCalledWith(2026, true));
 
+    await userEvent.click(screen.getByRole("button", { name: /yearMenu.*2027/ }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: /copyTo/ }));
     await waitFor(() => expect(copyFeesAction).toHaveBeenCalledWith(2027));
+  });
+
+  it("offers a retired year again", async () => {
+    retireYearAction.mockResolvedValue({ ok: true, data: 1 });
+    render2026();
+
+    await userEvent.click(screen.getByRole("button", { name: /yearMenu.*2023/ }));
+    expect(screen.queryByRole("menuitem", { name: "retireYear" })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("menuitem", { name: "restoreYear" }));
+    await waitFor(() => expect(retireYearAction).toHaveBeenCalledWith(2023, false));
   });
 });
 

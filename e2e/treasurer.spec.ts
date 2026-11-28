@@ -11,7 +11,7 @@ test("the treasurer sees the requests that wait and records a payment", async ({
   await page.goto("/treasurer/payments");
   await expect(page.getByRole("heading", { name: "Betalningar" })).toBeVisible();
   await expect(page.getByText("FGV26ABCD")).toBeVisible();
-  await expect(page.getByText("Betalaren säger sig ha betalat")).toBeVisible();
+  await expect(page.getByText("Medlemmen säger sig ha betalat")).toBeVisible();
 
   await page.getByRole("button", { name: "Registrera betalning för FGV26ABCD" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Registrera betalning" }).click();
@@ -29,17 +29,19 @@ test("the treasurer sees the requests that wait and records a payment", async ({
   ).toBe(true);
 });
 
-test("a transaction is shown with the requests it could be for", async ({ page }) => {
+test("a transaction is shown, and matching it opens the requests it could be for", async ({ page }) => {
   await page.goto("/treasurer/transactions");
 
   await expect(page.getByRole("heading", { name: "Transaktioner att matcha" })).toBeVisible();
-  await expect(page.getByText("FGV26ABCD").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Matcha" })).toBeVisible();
+  await expect(page.getByText("FGV26ABCD").filter({ visible: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: /Matcha transaktionen/ }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Matcha", exact: true })).toBeVisible();
 });
 
 test("a payment is not asked for twice when no request is picked", async ({ page }) => {
   await page.goto("/treasurer/transactions");
-  await page.getByRole("button", { name: "Matcha" }).click();
+  await page.getByRole("button", { name: /Matcha transaktionen/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Matcha", exact: true }).click();
 
   await expect(page.getByText("Välj minst en begäran.")).toBeVisible();
 });

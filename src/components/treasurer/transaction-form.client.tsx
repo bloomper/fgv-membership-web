@@ -17,10 +17,12 @@ export function TransactionForm({
   id,
   options,
   suggested,
+  onDone,
 }: {
   id: string;
   options: ChecklistOption[];
   suggested: { id: string; why: string }[];
+  onDone?: () => void;
 }) {
   const t = useTranslations("Bank");
   const feedback = useActionFeedback();
@@ -45,7 +47,9 @@ export function TransactionForm({
       className="space-y-3"
       onSubmit={form.handleSubmit((values) =>
         startTransition(async () => {
-          feedback(await matchTransactionAction(id, values), t("matched"));
+          if (feedback(await matchTransactionAction(id, values), t("matched"))) {
+            onDone?.();
+          }
         })
       )}
     >
@@ -74,7 +78,9 @@ export function TransactionForm({
           title={t("confirmDismiss")}
           variant="outline"
           onConfirm={async () => {
-            feedback(await dismissTransactionAction(id), t("dismissed"));
+            if (feedback(await dismissTransactionAction(id), t("dismissed"))) {
+              onDone?.();
+            }
           }}
         />
       </div>

@@ -86,7 +86,7 @@
     "manageUsers": "Manage users",
     "login": "Log in",
     "register": "Create account",
-    "mustBeLoggedIn": "Log in or create an account to use Membership. FGV's memberships and user accounts are here.",
+    "mustBeLoggedIn": "Log in or create an account to use Medlemskap.",
     "membershipTitle": "My membership",
     "membershipText": "See your memberships and pay the membership fee.",
     "boardTitle": "The board",
@@ -216,7 +216,6 @@
   "Pay": {
     "title": "Pay a membership fee",
     "intro": "Choose the membership you want to pay for. Years you are already a member for are not shown.",
-    "noFees": "No fees are open for payment right now.",
     "total": "Total",
     "submit": "Continue to payment",
     "payTitle": "Pay your membership fee",
@@ -267,7 +266,7 @@
     "lifeFrom": "for life from {year}",
     "status": {
       "OPEN": "Not paid",
-      "REPORTED": "The payer says they have paid"
+      "REPORTED": "The member says they have paid"
     },
     "paidBy": "paid by {name}",
     "date": "Date",
@@ -333,15 +332,32 @@
     "restored": "The fee is offered again.",
     "retiredDone": "The fee has been retired.",
     "retired": "Retired",
-    "current": "This year",
-    "upcoming": "Upcoming",
     "copied": "{count, plural, =0 {{year} has all its fees already.} one {# fee added for {year}.} other {# fees added for {year}.}}",
     "copyTo": "Copy to {year}",
     "noneYet": "Add a fee so that members can pay.",
     "lifetimeTitle": "Life membership",
-    "olderYears": "{count, plural, one {# older year} other {# older years}}",
     "editTitle": "Edit fee",
-    "dialogHint": "Members see the names when they pay. An amount in whole kronor."
+    "dialogHint": "Members see the names when they pay. An amount in whole kronor.",
+    "fees": "Fees",
+    "status": "Status",
+    "yearStates": {
+      "current": "This year",
+      "upcoming": "Upcoming",
+      "offered": "Offered",
+      "partly": "Partly retired",
+      "retired": "Retired"
+    },
+    "yearMenu": "Actions for {year}",
+    "addForYear": "Add a fee for {year}",
+    "retireYear": "Retire the whole year",
+    "restoreYear": "Offer the whole year again",
+    "yearRetired": "All fees for {year} have been retired.",
+    "yearRestored": "All fees for {year} are offered again.",
+    "fromYear": "from {year}",
+    "offered": "Offered",
+    "yearsTitle": "Years",
+    "feesTitle": "All fees",
+    "searchPlaceholder": "Search name…"
   },
   "Defaults": {
     "title": "Default access",
@@ -354,7 +370,7 @@
     },
     "profileHints": {
       "MEMBER": "Everything members use, except what is left out here.",
-      "SUPPORT": "A support membership gives less: by default User on Spexipedia, Spexflix, Spexgram and Spexify."
+      "SUPPORT": "A support membership gives less: by default User in Medlemskap, Spexipedia, Spexflix, Spexgram and Spexify."
     },
     "saved": "Saved."
   },
@@ -373,7 +389,7 @@
     "errors": "The file could not be read, nothing was imported:",
     "toTransactions": "To the transactions",
     "transactionsTitle": "Transactions to match",
-    "transactionsIntro": "Incoming transactions that nothing has been matched to. Tick the request or requests the money was for (two members may have paid together), or dismiss a transaction that is not a membership payment.",
+    "transactionsIntro": "Incoming transactions that nothing has been matched to. Match one to the request or requests the money was for (two members may have paid together), or dismiss it if it is not a membership payment.",
     "noTransactions": "No transactions wait for a match.",
     "pickRequests": "Requests that wait for payment",
     "reported": "reported",
@@ -382,11 +398,26 @@
     "match": "Match",
     "dismiss": "Not a membership payment",
     "confirmDismiss": "Dismiss this transaction? Its text and payer are deleted.",
-    "reportedWithoutMatch": "Reported payments waiting to be found, oldest first",
+    "reportedWithoutMatch": "Reported payments waiting to be found",
     "none": "None.",
     "matched": "The transaction has been matched.",
     "dismissed": "The transaction has been dismissed.",
-    "imported": "The statement has been imported."
+    "imported": "The statement has been imported.",
+    "transactionsHeading": "Transactions",
+    "date": "Date",
+    "amount": "Amount",
+    "payer": "Payer",
+    "text": "Text",
+    "suggestions": "Suggestions",
+    "suggestionCount": "{count, plural, one {# suggestion} other {# suggestions}}",
+    "matchFor": "Match the transaction of {amount}",
+    "matchTitle": "Match {amount}",
+    "searchTransactions": "Search payer or text…",
+    "reference": "Reference",
+    "member": "Member",
+    "paidBy": "paid by {name}",
+    "reportedOn": "Reported",
+    "searchReported": "Search reference or name…"
   },
   "Formats": {
     "title": "Bank formats",
@@ -616,15 +647,53 @@
     "runNow": "Run now"
   },
   "Audit": {
-    "title": "Audit log",
-    "intro": "Who changed what, newest first, including changes to users' access.",
+    "title": "Change log",
+    "intro": "Every change, newest first, including changes to users' access.",
     "when": "When",
     "who": "Who",
-    "what": "What",
+    "what": "Event",
     "subject": "About",
     "detail": "Details",
-    "newer": "Newer",
-    "older": "Older"
+    "filters": "Filter the change log",
+    "search": "Search what was changed…",
+    "allActions": "All events",
+    "period": "Period",
+    "untilNow": "today",
+    "pickStart": "Pick the first day.",
+    "pickEnd": "Pick the last day, or close to see up to today.",
+    "noMatch": "No changes match the filter",
+    "empty": "No changes yet",
+    "actions": {
+      "ACCESS_ACCESS": "Access changed",
+      "ACCESS_ACTIVATE": "Account activated",
+      "ACCESS_DEACTIVATE": "Account deactivated",
+      "ACCESS_REJECT": "Account rejected",
+      "APPLICATION_ACCEPTED": "Application accepted",
+      "APPLICATION_REJECTED": "Application rejected",
+      "BANK_FORMAT_DELETED": "Bank format deleted",
+      "BANK_FORMAT_SAVED": "Bank format saved",
+      "DEFAULT_ACCESS_SET": "Default access changed",
+      "FAMILY_MEMBERS_ADDED": "Family members added",
+      "FEE_ADDED": "Fee added",
+      "FEE_CHANGED": "Fee changed",
+      "FEE_RETIRED": "Fee retired",
+      "FEE_RESTORED": "Fee offered again",
+      "JOB_RUN": "Maintenance job run",
+      "MIGRATED": "Membership migrated",
+      "MIGRATION_REMOVED": "Migration removed",
+      "PAYMENT_LINK": "Payment link sent",
+      "PAYMENT_RECORDED": "Payment recorded",
+      "PAYMENT_UNDONE": "Payment undone",
+      "PAYMENT_WITHOUT_REQUEST": "Payment without a request",
+      "RENEWAL_REMINDERS": "Renewal reminders sent",
+      "REQUEST_CANCELLED": "Request cancelled",
+      "REVIVAL_PAYMENT_REQUEST": "Request from a revival",
+      "SETTINGS_SAVED": "Settings saved",
+      "STATEMENT_IMPORTED": "Statement imported",
+      "TRANSACTION_DISMISSED": "Transaction dismissed",
+      "TRANSACTION_MATCHED": "Transaction matched",
+      "WAIVER": "Membership granted"
+    }
   },
   "Nav": {
     "home": "Home",
@@ -644,7 +713,7 @@
     "bankFormats": "Bank formats",
     "settings": "Settings",
     "maintenance": "Maintenance",
-    "audit": "Audit log"
+    "audit": "Change log"
   },
   "Errors": {
     "CONFLICT": "Someone else has changed this. Reload and try again.",

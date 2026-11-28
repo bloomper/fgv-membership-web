@@ -17,7 +17,8 @@ type Documents = {
     "\n    query PendingApplications {\n        membershipApplications { id applicantName applicantEmail text status createdAt }\n    }\n": typeof types.PendingApplicationsDocument,
     "\n    mutation AcceptApplication($id: ID!, $spexareId: ID) { acceptApplication(id: $id, spexareId: $spexareId) { id } }\n": typeof types.AcceptApplicationDocument,
     "\n    mutation RejectApplication($id: ID!, $message: String) { rejectApplication(id: $id, message: $message) { id } }\n": typeof types.RejectApplicationDocument,
-    "\n    query AuditLog($first: Int, $max: Int) { auditLog(first: $first, max: $max) { at actor actorName action subject detail } }\n": typeof types.AuditLogDocument,
+    "\n    query AuditLog($first: Int, $max: Int, $action: String, $actor: ID, $from: String, $to: String, $q: String) {\n        auditLog(first: $first, max: $max, action: $action, actor: $actor, from: $from, to: $to, q: $q) {\n            at actor actorName action subject detail\n        }\n    }\n": typeof types.AuditLogDocument,
+    "\n    query AuditChoices { auditActions auditActors { id name } }\n": typeof types.AuditChoicesDocument,
     "\n    query BankFormats {\n        bankFormats { id name charset delimiter headerLines dateColumn amountColumn textColumn payerColumn dateFormat decimalComma }\n    }\n": typeof types.BankFormatsDocument,
     "\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer }\n    }\n": typeof types.UnmatchedTransactionsDocument,
     "\n    query TransactionSuggestions($id: ID!) { transactionSuggestions(id: $id) { requestId why } }\n": typeof types.TransactionSuggestionsDocument,
@@ -73,7 +74,8 @@ const documents: Documents = {
     "\n    query PendingApplications {\n        membershipApplications { id applicantName applicantEmail text status createdAt }\n    }\n": types.PendingApplicationsDocument,
     "\n    mutation AcceptApplication($id: ID!, $spexareId: ID) { acceptApplication(id: $id, spexareId: $spexareId) { id } }\n": types.AcceptApplicationDocument,
     "\n    mutation RejectApplication($id: ID!, $message: String) { rejectApplication(id: $id, message: $message) { id } }\n": types.RejectApplicationDocument,
-    "\n    query AuditLog($first: Int, $max: Int) { auditLog(first: $first, max: $max) { at actor actorName action subject detail } }\n": types.AuditLogDocument,
+    "\n    query AuditLog($first: Int, $max: Int, $action: String, $actor: ID, $from: String, $to: String, $q: String) {\n        auditLog(first: $first, max: $max, action: $action, actor: $actor, from: $from, to: $to, q: $q) {\n            at actor actorName action subject detail\n        }\n    }\n": types.AuditLogDocument,
+    "\n    query AuditChoices { auditActions auditActors { id name } }\n": types.AuditChoicesDocument,
     "\n    query BankFormats {\n        bankFormats { id name charset delimiter headerLines dateColumn amountColumn textColumn payerColumn dateFormat decimalComma }\n    }\n": types.BankFormatsDocument,
     "\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer }\n    }\n": types.UnmatchedTransactionsDocument,
     "\n    query TransactionSuggestions($id: ID!) { transactionSuggestions(id: $id) { requestId why } }\n": types.TransactionSuggestionsDocument,
@@ -155,7 +157,11 @@ export function graphql(source: "\n    mutation RejectApplication($id: ID!, $mes
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query AuditLog($first: Int, $max: Int) { auditLog(first: $first, max: $max) { at actor actorName action subject detail } }\n"): (typeof documents)["\n    query AuditLog($first: Int, $max: Int) { auditLog(first: $first, max: $max) { at actor actorName action subject detail } }\n"];
+export function graphql(source: "\n    query AuditLog($first: Int, $max: Int, $action: String, $actor: ID, $from: String, $to: String, $q: String) {\n        auditLog(first: $first, max: $max, action: $action, actor: $actor, from: $from, to: $to, q: $q) {\n            at actor actorName action subject detail\n        }\n    }\n"): (typeof documents)["\n    query AuditLog($first: Int, $max: Int, $action: String, $actor: ID, $from: String, $to: String, $q: String) {\n        auditLog(first: $first, max: $max, action: $action, actor: $actor, from: $from, to: $to, q: $q) {\n            at actor actorName action subject detail\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query AuditChoices { auditActions auditActors { id name } }\n"): (typeof documents)["\n    query AuditChoices { auditActions auditActors { id name } }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
