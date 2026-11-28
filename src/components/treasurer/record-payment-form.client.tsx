@@ -17,7 +17,17 @@ import { MAX_NOTE, RECORDED_HOWS } from "@/lib/members/schema";
 import { type RecordPaymentValues, recordPaymentSchema } from "@/lib/payments/schema";
 
 /** The money arrived: when, how much and how. Or the request is dropped. */
-export function RecordPaymentForm({ requestId, amount, today }: { requestId: string; amount: number; today: string }) {
+export function RecordPaymentForm({
+  requestId,
+  amount,
+  today,
+  onDone,
+}: {
+  requestId: string;
+  amount: number;
+  today: string;
+  onDone?: () => void;
+}) {
   const t = useTranslations("Treasurer");
   const tm = useTranslations("Members");
   const id = useId();
@@ -31,10 +41,12 @@ export function RecordPaymentForm({ requestId, amount, today }: { requestId: str
 
   return (
     <form
-      className="flex flex-wrap items-start gap-3"
+      className="grid gap-4 sm:grid-cols-2"
       onSubmit={form.handleSubmit((values) =>
         startTransition(async () => {
-          feedback(await recordPaymentAction(requestId, values), t("recordedDone"));
+          if (feedback(await recordPaymentAction(requestId, values), t("recordedDone"))) {
+            onDone?.();
+          }
         })
       )}
     >
@@ -50,8 +62,8 @@ export function RecordPaymentForm({ requestId, amount, today }: { requestId: str
         <Label htmlFor={`${id}-amount`}>{t("amount")}</Label>
         <Input
           id={`${id}-amount`}
-          className="w-28"
           type="number"
+          inputMode="numeric"
           min={1}
           {...form.register("amount", { valueAsNumber: true })}
         />
@@ -61,6 +73,7 @@ export function RecordPaymentForm({ requestId, amount, today }: { requestId: str
         <Label htmlFor={`${id}-how`}>{t("how")}</Label>
         <NativeSelect
           id={`${id}-how`}
+          className="w-full"
           {...form.register("how")}
         >
           {RECORDED_HOWS.map((how) => (
@@ -73,7 +86,7 @@ export function RecordPaymentForm({ requestId, amount, today }: { requestId: str
           ))}
         </NativeSelect>
       </div>
-      <div className="min-w-40 flex-1 space-y-2">
+      <div className="space-y-2">
         <Label htmlFor={`${id}-note`}>{t("note")}</Label>
         <Input
           id={`${id}-note`}
@@ -81,7 +94,7 @@ export function RecordPaymentForm({ requestId, amount, today }: { requestId: str
           {...form.register("note")}
         />
       </div>
-      <div className="flex gap-2 self-end">
+      <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
         <Button
           type="submit"
           disabled={pending}
@@ -93,7 +106,9 @@ export function RecordPaymentForm({ requestId, amount, today }: { requestId: str
           title={t("confirmCancel")}
           variant="outline"
           onConfirm={async () => {
-            feedback(await cancelRequestAction(requestId), t("cancelled"));
+            if (feedback(await cancelRequestAction(requestId), t("cancelled"))) {
+              onDone?.();
+            }
           }}
         />
       </div>

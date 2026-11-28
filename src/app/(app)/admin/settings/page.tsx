@@ -3,7 +3,7 @@ import { SettingsForm } from "@/components/admin/settings-form.client";
 import { getSettings } from "@/lib/settings/settings.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 
 /** Where members pay and who is told about payments. */
 export default async function SettingsPage() {

@@ -5,7 +5,7 @@ import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
 import { requireUser } from "@/utils/auth.server";
 import { GROUPS, MEMBERSHIP } from "@/utils/navigation";
-import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 
 /**
  * The start page: a card for each part of Medlemskap the user may open.

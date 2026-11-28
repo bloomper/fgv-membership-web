@@ -32,7 +32,22 @@ export const recordWithoutRequestSchema = feesSchema.extend({
 
 export type RecordWithoutRequestValues = z.infer<typeof recordWithoutRequestSchema>;
 
-export const renewalSchema = z.object({ year, feeLevelId: z.string().min(1) });
+export const MAX_RENEWAL_SUBJECT = 200;
+export const MAX_RENEWAL_MESSAGE = 4000;
+
+/** The subject and the greeting the board may change; empty keeps the server's default. */
+export const renewalSchema = z.object({
+  year,
+  feeLevelId: z.string().min(1),
+  subject: z
+    .string()
+    .trim()
+    .min(1, "required")
+    .max(MAX_RENEWAL_SUBJECT, "tooLong")
+    .refine((value) => !/[\r\n]/.test(value), "oneLine"),
+  message: z.string().trim().min(1, "required").max(MAX_RENEWAL_MESSAGE, "tooLong"),
+});
+export type RenewalValues = z.infer<typeof renewalSchema>;
 
 export const familySchema = z.object({
   spexareIds: z.array(z.string().min(1)).min(1, "personRequired"),

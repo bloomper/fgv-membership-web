@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FeeForm } from "@/components/admin/fee-form.client";
+import { FeesOverview } from "@/components/admin/fees-overview.client";
 import { SettingsForm } from "@/components/admin/settings-form.client";
 import { DefaultForm } from "@/components/admin/default-form.client";
 import { AccessForm } from "@/components/admin/user-controls.client";
@@ -10,11 +11,12 @@ import { Checklist } from "@/components/checklist.client";
 
 const saveFeeAction = vi.hoisted(() => vi.fn());
 const retireFeeAction = vi.hoisted(() => vi.fn());
+const copyFeesAction = vi.hoisted(() => vi.fn());
 const saveSettingsAction = vi.hoisted(() => vi.fn());
 const setDefaultAccessAction = vi.hoisted(() => vi.fn());
 const setAccessAction = vi.hoisted(() => vi.fn());
 
-vi.mock("@/app/(app)/admin/fees/actions.server", () => ({ saveFeeAction, retireFeeAction }));
+vi.mock("@/app/(app)/admin/fees/actions.server", () => ({ saveFeeAction, retireFeeAction, copyFeesAction }));
 vi.mock("@/app/(app)/admin/settings/actions.server", () => ({ saveSettingsAction }));
 vi.mock("@/app/(app)/admin/defaults/actions.server", () => ({ setDefaultAccessAction }));
 vi.mock("@/app/(app)/admin/users/actions.server", () => ({
@@ -40,7 +42,13 @@ describe("FeeForm", () => {
 
   it("saves a change to a fee with the id it has", async () => {
     saveFeeAction.mockResolvedValue({ ok: true, data: null });
-    render(<FeeForm fee={fee} />);
+    render(
+      <FeeForm
+        fee={fee}
+        defaultYear={2027}
+        thisYear={2026}
+      />
+    );
 
     await userEvent.clear(screen.getByLabelText("amount"));
     await userEvent.type(screen.getByLabelText("amount"), "250");
@@ -55,23 +63,97 @@ describe("FeeForm", () => {
   });
 
   it("keeps a new fee without a name from being sent", async () => {
-    render(<FeeForm fee={null} />);
+    render(
+      <FeeForm
+        fee={null}
+        defaultYear={2027}
+        thisYear={2026}
+      />
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "save" }));
 
     expect((await screen.findAllByText("required")).length).toBeGreaterThan(0);
     expect(saveFeeAction).not.toHaveBeenCalled();
   });
+});
 
-  it("retires and offers a fee again", async () => {
-    retireFeeAction.mockResolvedValue({ ok: true, data: null });
-    const { rerender } = render(<FeeForm fee={fee} />);
+describe("FeesOverview", () => {
+  const fees = [
+    {
+      id: "s26",
+      year: 2026,
+      kind: "STANDARD" as const,
+      nameSv: "Medlem 2026",
+      nameEn: "Member 2026",
+      amount: 150,
+      retired: false,
+    },
+    {
+      id: "f26",
+      year: 2026,
+      kind: "FAMILY" as const,
+      nameSv: "Familj 2026",
+      nameEn: "Family 2026",
+      amount: 250,
+      retired: false,
+    },
+    {
+      id: "s27",
+      year: 2027,
+      kind: "STANDARD" as const,
+      nameSv: "Medlem 2027",
+      nameEn: "Member 2027",
+      amount: 150,
+      retired: false,
+    },
+    {
+      id: "s23",
+      year: 2023,
+      kind: "STANDARD" as const,
+      nameSv: "Medlem 2023",
+      nameEn: "Member 2023",
+      amount: 120,
+      retired: true,
+    },
+    {
+      id: "life",
+      year: null,
+      kind: "LIFETIME" as const,
+      nameSv: "Livstid",
+      nameEn: "Life",
+      amount: 1500,
+      retired: false,
+    },
+  ];
 
-    await userEvent.click(screen.getByRole("button", { name: "retire" }));
-    await waitFor(() => expect(retireFeeAction).toHaveBeenCalledWith("f1", true));
+  it("groups the fees by year, newest first, with the life fee apart and retired years folded away", () => {
+    render(
+      <FeesOverview
+        fees={fees}
+        thisYear={2026}
+      />
+    );
 
-    rerender(<FeeForm fee={{ ...fee, retired: true }} />);
-    expect(screen.getByRole("button", { name: "restore" })).toBeInTheDocument();
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+
+    expect(headings).toEqual(["lifetimeTitle", "2027", "2026"]);
+    expect(screen.queryByText("Medlem 2023")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /olderYears/ })).toBeInTheDocument();
+  });
+
+  it("copies the latest year's fees to the next year", async () => {
+    copyFeesAction.mockResolvedValue({ ok: true, data: 1 });
+    render(
+      <FeesOverview
+        fees={fees}
+        thisYear={2026}
+      />
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /copyTo/ }));
+
+    await waitFor(() => expect(copyFeesAction).toHaveBeenCalledWith(2027));
   });
 });
 

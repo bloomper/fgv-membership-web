@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
-import { PaymentDetails } from "@/components/payment/payment-details";
+import { PaymentDetails } from "@/components/payment/payment-details.client";
 import { ReportPaidForm } from "@/components/payment/report-paid-form.client";
 import { getPaymentRequest } from "@/lib/membership/membership.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
 import { reportPaidAction } from "@/app/(app)/membership/actions.server";
-import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 
 /** How to pay a request, and a way to say that it is paid. */
 export default async function PaymentPage({ params }: { params: Promise<{ id: string }> }) {

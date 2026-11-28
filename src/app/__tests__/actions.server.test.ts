@@ -98,7 +98,9 @@ describe("the board's actions", () => {
     const { sendRenewalsAction } = await import("@/app/(app)/board/actions.server");
 
     allowed.value = false;
-    await expect(sendRenewalsAction({ year: 2027, feeLevelId: "f1" })).rejects.toThrow("redirect /api/auth/login");
+    await expect(
+      sendRenewalsAction({ year: 2027, feeLevelId: "f1", subject: "Förnya", message: "Hej!" })
+    ).rejects.toThrow("redirect /api/auth/login");
     expect(members.sendRenewals).not.toHaveBeenCalled();
   });
 });

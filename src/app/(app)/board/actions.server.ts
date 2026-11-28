@@ -7,6 +7,7 @@ import {
   addFamilyMembers,
   grantWaiver,
   recordPaymentWithoutRequest,
+  searchSpexare,
   sendPaymentLink,
   sendRenewals,
 } from "@/lib/members/members.server";
@@ -27,7 +28,27 @@ export async function sendRenewalsAction(
     toActionResult(async () => {
       const values = renewalSchema.parse(input);
 
-      return sendRenewals(values.year, values.feeLevelId);
+      return sendRenewals(values.year, values.feeLevelId, values.subject, values.message);
+    })
+  );
+}
+
+export type FoundSpexare = { id: string; name: string; email: string | null };
+
+/** Spexare in the register whose name contains every word, for the board to pick one. */
+export async function searchSpexareAction(q: string): Promise<ActionResult<FoundSpexare[]>> {
+  return withPolicyAction(Policies.board.requireBoard, () =>
+    toActionResult(async () => {
+      const query = q.trim().slice(0, 100);
+
+      if (!query) {
+        return [];
+      }
+      return (await searchSpexare(query)).map((person) => ({
+        id: person.id,
+        name: `${person.firstName} ${person.lastName}`.trim(),
+        email: person.email ?? null,
+      }));
     })
   );
 }

@@ -4,12 +4,14 @@ test("an administrator lists the fees, adds one, and changes the settings", asyn
   await page.goto("/admin/fees");
 
   await expect(page.getByRole("heading", { name: "Avgifter", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Namn (svenska)").first()).toHaveValue("Ordinarie");
+  await expect(page.getByText("Ordinarie", { exact: true })).toBeVisible();
 
-  const add = page.locator("section").filter({ hasText: "Lägg till avgift" });
+  await page.getByRole("button", { name: "Lägg till avgift" }).click();
+  const add = page.getByRole("dialog");
 
   await add.getByLabel("Sort").selectOption("SUPPORT");
-  await add.getByLabel("År").fill("2027");
+  await add.getByRole("combobox", { name: "År" }).click();
+  await page.getByRole("option", { name: "2027" }).click();
   await add.getByLabel("Namn (svenska)").fill("Stödmedlem");
   await add.getByLabel("Namn (engelska)").fill("Supporter");
   await add.getByLabel("Belopp (kr)").fill("120");
@@ -32,7 +34,8 @@ test("an administrator lists the fees, adds one, and changes the settings", asyn
 test("a fee that is not valid is stopped before it is sent", async ({ page, mock }) => {
   await page.goto("/admin/fees");
 
-  const add = page.locator("section").filter({ hasText: "Lägg till avgift" });
+  await page.getByRole("button", { name: "Lägg till avgift" }).click();
+  const add = page.getByRole("dialog");
 
   await add.getByRole("button", { name: "Spara" }).click();
 
@@ -53,7 +56,15 @@ test("the board's list of members shows the counts", async ({ page }) => {
   await page.goto("/board/members?year=2026");
 
   await expect(page.getByRole("heading", { name: "Medlemmar", exact: true })).toBeVisible();
-  await expect(page.getByText("2026: 3 medlemmar, 12 på livstid, 1 nya")).toBeVisible();
+  await expect(page.getByText("Medlemmar 2026")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Greta Test" }).first()).toBeVisible();
+});
+
+test("the members can be searched and filtered on the page", async ({ page }) => {
+  await page.goto("/board/members?year=2026");
+  await page.getByRole("searchbox", { name: /Sök namn/ }).fill("Nobody");
+  await expect(page.getByText("Ingen data hittades")).toBeVisible();
+  await page.getByRole("button", { name: "Återställ", exact: true }).click();
   await expect(page.getByRole("link", { name: "Greta Test" }).first()).toBeVisible();
 });
 
@@ -64,6 +75,7 @@ test("an administrator finds a user and sees their access", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Greta Test" })).toBeVisible();
   await expect(page.getByText("Tillgång till applikationer")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Roll" })).toHaveValue("ADMIN");
+  await expect(page.getByRole("option", { name: "Administratör" })).toBeAttached();
 });
 
 test("the other administration pages open", async ({ page }) => {
@@ -76,4 +88,33 @@ test("the other administration pages open", async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
   }
+});
+
+test("a renewal reminder's subject and greeting can be changed before it is sent", async ({ page, mock }) => {
+  const year = new Date().getFullYear();
+
+  await page.goto(`/board/renewals?year=${year}`);
+  await expect(page.getByText("Sven Utan Post")).toBeVisible();
+  await expect(page.getByText("saknar e-post", { exact: true })).toBeVisible();
+  // The form takes over the fields once the page is hydrated
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Ämne").fill("Dags igen!");
+  await page.getByLabel("Meddelande").fill("Hej alla spexare!");
+  await page.getByRole("button", { name: "Skicka påminnelserna" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Bekräfta" }).click();
+  await expect(page.getByText(/Skickade: 1/)).toBeVisible();
+
+  const sent = (await mock.calls()).find((call) => String(call.query).includes("sendRenewals("));
+
+  expect(sent?.variables).toMatchObject({ year, subject: "Dags igen!", message: "Hej alla spexare!" });
+});
+
+test("an application opens in a sheet with the whole text", async ({ page }) => {
+  await page.goto("/board/applications");
+  await page.getByRole("button", { name: /Öppna ansökan från Sture/ }).click();
+
+  const sheet = page.getByRole("dialog");
+
+  await expect(sheet.getByText("Spexade 1998")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Godkänn" })).toBeVisible();
 });

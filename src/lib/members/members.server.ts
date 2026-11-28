@@ -9,7 +9,7 @@ import { runMutation, runQuery } from "@/lib/graphql.server";
 const MembersQuery = graphql(`
     query Members($year: Int!, $status: String, $how: String, $was: Boolean) {
         members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {
-            membershipId spexareId name year lifetime status how note optedOut family support
+            membershipId spexareId name year lifetime status how note optedOut family support wasMemberLastYear
         }
     }
 `);
@@ -36,7 +36,9 @@ const SpexareSearchQuery = graphql(`
 
 const RenewalPreviewQuery = graphql(`
     query RenewalPreview($year: Int!, $fee: ID!) {
-        renewalPreview(year: $year, feeLevelId: $fee) { year count sample subject text }
+        renewalPreview(year: $year, feeLevelId: $fee) {
+            year count subject message details recipients { spexareId name hasEmail }
+        }
     }
 `);
 
@@ -47,7 +49,9 @@ const FamilyRequestQuery = graphql(`
 `);
 
 const SendRenewalsMutation = graphql(`
-    mutation SendRenewals($year: Int!, $fee: ID!) { sendRenewals(year: $year, feeLevelId: $fee) { sent skipped } }
+    mutation SendRenewals($year: Int!, $fee: ID!, $subject: String, $message: String) {
+        sendRenewals(year: $year, feeLevelId: $fee, subject: $subject, message: $message) { sent skipped }
+    }
 `);
 
 const GrantWaiverMutation = graphql(`
@@ -99,8 +103,8 @@ export async function getFamilyRequest(id: string) {
   return (await runQuery(FamilyRequestQuery, { id }))?.paymentRequest;
 }
 
-export async function sendRenewals(year: number, feeLevelId: string) {
-  return (await runMutation(SendRenewalsMutation, { year, fee: feeLevelId }))?.sendRenewals;
+export async function sendRenewals(year: number, feeLevelId: string, subject: string | null, message: string | null) {
+  return (await runMutation(SendRenewalsMutation, { year, fee: feeLevelId, subject, message }))?.sendRenewals;
 }
 
 export async function grantWaiver(spexareId: string, year: number, lifetime: boolean, note: string) {

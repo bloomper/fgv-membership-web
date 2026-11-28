@@ -14,48 +14,108 @@ vi.mock("@/app/(app)/membership/actions.server", () => ({ requestPaymentAction, 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-const options = [
-  { id: "std", group: "2026", label: "Ordinarie 2026", amount: 200, family: false },
-  { id: "fam", group: "2026", label: "Familj 2026", amount: 350, family: true },
-  { id: "life", group: "life", label: "Livstid", amount: 2000, family: false },
+const years = [
+  {
+    year: 2026,
+    fees: [
+      { id: "std", name: "Ordinarie 2026", kind: "STANDARD", amount: 200 },
+      { id: "fam", name: "Familj 2026", kind: "FAMILY", amount: 350 },
+    ],
+  },
+  { year: 2027, fees: [{ id: "std27", name: "Ordinarie 2027", kind: "STANDARD", amount: 250 }] },
 ];
+const lifetime = { id: "life", name: "Livstid", kind: "LIFETIME", amount: 2000 };
 
 describe("PayForm", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("adds up one fee for each year and the life fee", async () => {
-    render(<PayForm options={options} />);
+  it("offers one membership at a time and shows what it costs", async () => {
+    render(
+      <PayForm
+        years={years}
+        lifetime={lifetime}
+        thisYear={2026}
+      />
+    );
 
-    await userEvent.click(screen.getByRole("checkbox", { name: /Ordinarie/ }));
-    await userEvent.click(screen.getByRole("checkbox", { name: /Familj/ }));
-    expect(screen.getByText(/total: 350/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: /Ordinarie 2026/ }));
+    expect(screen.getByText(/total/).textContent).toMatch(/200/);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: /Livstid/ }));
-    expect(screen.getByText(/total: 2\s?350/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: /Livstid/ }));
+    expect(screen.getByRole("radio", { name: /Ordinarie 2026/ })).not.toBeChecked();
+    expect(screen.getByText(/total/).textContent).toMatch(/2\s?000/);
+  });
+
+  it("shows the fees of the year chosen, the first one to begin with", async () => {
+    render(
+      <PayForm
+        years={years}
+        lifetime={null}
+        thisYear={2026}
+      />
+    );
+
+    expect(screen.getByRole("radio", { name: "2026" })).toBeChecked();
+    expect(screen.queryByRole("radio", { name: /Ordinarie 2027/ })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("radio", { name: "2027" }));
+
+    expect(screen.getByRole("radio", { name: /Ordinarie 2027/ })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: /Ordinarie 2026/ })).not.toBeInTheDocument();
+  });
+
+  it("asks no year when only one can be paid for", () => {
+    render(
+      <PayForm
+        years={[years[0]]}
+        lifetime={lifetime}
+        thisYear={2026}
+      />
+    );
+
+    expect(screen.queryByRole("radio", { name: "2026" })).not.toBeInTheDocument();
   });
 
   it("asks who is in the family only for the family fee", async () => {
-    render(<PayForm options={options} />);
+    render(
+      <PayForm
+        years={years}
+        lifetime={lifetime}
+        thisYear={2026}
+      />
+    );
 
     expect(screen.queryByLabelText("familyNote")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("checkbox", { name: /Familj/ }));
+    await userEvent.click(screen.getByRole("radio", { name: /Familj/ }));
     expect(screen.getByLabelText("familyNote")).toBeInTheDocument();
   });
 
-  it("asks for nothing before a fee is chosen", async () => {
-    render(<PayForm options={options} />);
+  it("asks for nothing before a membership is chosen", async () => {
+    render(
+      <PayForm
+        years={years}
+        lifetime={lifetime}
+        thisYear={2026}
+      />
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "submit" }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("feeRequired");
+    expect(screen.getByRole("alert")).toHaveTextContent("membershipRequired");
     expect(requestPaymentAction).not.toHaveBeenCalled();
   });
 
   it("goes on to the payment when the request is made", async () => {
     requestPaymentAction.mockResolvedValue({ ok: true, data: "req-1" });
-    render(<PayForm options={options} />);
+    render(
+      <PayForm
+        years={years}
+        lifetime={lifetime}
+        thisYear={2026}
+      />
+    );
 
-    await userEvent.click(screen.getByRole("checkbox", { name: /Ordinarie/ }));
+    await userEvent.click(screen.getByRole("radio", { name: /Ordinarie 2026/ }));
     await userEvent.click(screen.getByRole("button", { name: "submit" }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/membership/pay/req-1"));

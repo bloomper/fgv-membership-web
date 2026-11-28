@@ -8,7 +8,7 @@ import { getWaitingRequests } from "@/lib/payments/payments.server";
 import { formatAmount, formatDate } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 
 /** Incoming bank transactions that nothing has been matched to. */
 export default async function TransactionsPage() {

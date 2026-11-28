@@ -8,7 +8,7 @@ import { getUser } from "@/lib/users/users.server";
 import { formatDate } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 
 /** One account: its access to each application, and what an administrator can do with it. */
 export default async function UserPage({ params }: { params: Promise<{ id: string }> }) {
@@ -54,7 +54,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">{t("applications")}</h2>
-          <p className="text-muted-foreground max-w-prose text-sm">{t("applicationsHelp")}</p>
+          <p className="text-muted-foreground text-sm">{t("applicationsHelp")}</p>
           <ul className="divide-y">
             {user.access.map((access) => (
               <li

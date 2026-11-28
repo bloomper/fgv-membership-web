@@ -9,7 +9,7 @@ import { getMemberDetail } from "@/lib/members/members.server";
 import { formatAmount, formatInstant } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 
 /** A member: memberships over the years, requests, the emails sent, and what the board may do for them. */
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,10 +26,13 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     }
 
     const spexregister = process.env.SPEXREGISTER_WEB_URL?.trim().replace(/\/+$/, "");
-    const options = fees.map((fee) => ({
-      id: fee.id,
-      label: `${locale === "sv" ? fee.nameSv : fee.nameEn}${fee.lifetime ? ` (${t("forLife")})` : ` ${fee.year}`}: ${formatAmount(fee.amount)}`,
-    }));
+    const options = fees.map((fee) => {
+      const name = locale === "sv" ? fee.nameSv : fee.nameEn;
+      // Most fee names say their year already
+      const suffix = fee.lifetime ? ` (${t("forLife")})` : name.includes(String(fee.year)) ? "" : ` ${fee.year}`;
+
+      return { id: fee.id, label: `${name}${suffix}: ${formatAmount(fee.amount)}` };
+    });
     const today = new Date().toISOString().slice(0, 10);
 
     return (
@@ -115,7 +118,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">{t("waiver")}</h2>
-          <p className="text-muted-foreground max-w-prose text-sm">{t("waiverIntro")}</p>
+          <p className="text-muted-foreground text-sm">{t("waiverIntro")}</p>
           <WaiverForm
             spexareId={id}
             year={new Date().getFullYear()}
@@ -124,7 +127,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">{t("sendLink")}</h2>
-          <p className="text-muted-foreground max-w-prose text-sm">{t("sendLinkIntro")}</p>
+          <p className="text-muted-foreground text-sm">{t("sendLinkIntro")}</p>
           <SendLinkForm
             spexareId={id}
             options={options}
@@ -134,7 +137,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         {roles.includes("TREASURER") && (
           <section className="space-y-2">
             <h2 className="text-lg font-semibold">{t("record")}</h2>
-            <p className="text-muted-foreground max-w-prose text-sm">{t("recordIntro")}</p>
+            <p className="text-muted-foreground text-sm">{t("recordIntro")}</p>
             <RecordWithoutRequestForm
               spexareId={id}
               options={options}

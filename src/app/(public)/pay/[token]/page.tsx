@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { PaymentDetails } from "@/components/payment/payment-details";
+import { PaymentDetails } from "@/components/payment/payment-details.client";
 import { OptOutButton } from "@/components/payment/opt-out-button.client";
 import { ReportPaidForm } from "@/components/payment/report-paid-form.client";
 import { apiFetchPublic } from "@/lib/api.server";

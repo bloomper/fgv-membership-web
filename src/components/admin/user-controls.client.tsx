@@ -13,6 +13,7 @@ import { ConfirmButton } from "@bloomper/fgv-web-ui/shell/confirm-button";
 import { FormError } from "@/components/form-error";
 import { rejectUserAction, setAccessAction, userAction } from "@/app/(app)/admin/users/actions.server";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { roleLabel } from "@/utils/roles";
 import {
   type AccessValues,
   accessSchema,
@@ -35,6 +36,7 @@ export function AccessForm({
   highest: string | null;
 }) {
   const t = useTranslations("Users");
+  const tr = useTranslations("Roles");
   const id = useId();
   const feedback = useActionFeedback();
   const [pending, startTransition] = useTransition();
@@ -62,7 +64,7 @@ export function AccessForm({
             key={role}
             value={role}
           >
-            {role}
+            {roleLabel(tr, role)}
           </NativeSelectOption>
         ))}
       </NativeSelect>

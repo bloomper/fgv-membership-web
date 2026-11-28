@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures";
 test("the treasurer sees the requests that wait and records a payment", async ({ page, mock }) => {
   // A member has asked to pay and says they have paid
   await page.goto("/membership/pay");
-  await page.getByRole("checkbox", { name: /Ordinarie 2026/ }).click();
+  await page.getByRole("radio", { name: /Ordinarie/ }).click();
   await page.getByRole("button", { name: "Gå vidare till betalning" }).click();
   await page.getByRole("button", { name: "Jag har betalat" }).click();
   await expect(page.getByText(/Väntar på bekräftelse/)).toBeVisible();
@@ -13,7 +13,8 @@ test("the treasurer sees the requests that wait and records a payment", async ({
   await expect(page.getByText("FGV26ABCD")).toBeVisible();
   await expect(page.getByText("Betalaren säger sig ha betalat")).toBeVisible();
 
-  await page.getByRole("button", { name: "Registrera betalning" }).click();
+  await page.getByRole("button", { name: "Registrera betalning för FGV26ABCD" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Registrera betalning" }).click();
   await expect(page.getByText("Inget väntar på betalning.")).toBeVisible();
   await expect(page.getByText("Registrerade i år")).toBeVisible();
   await expect(page.getByRole("button", { name: "Ångra" })).toBeVisible();

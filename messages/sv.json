@@ -57,7 +57,8 @@
     "no": "Nej",
     "none": "Inga",
     "send": "Skicka",
-    "kr": "{amount} kr"
+    "kr": "{amount} kr",
+    "page": "Sida {page}"
   },
   "Error": {
     "title": "Något gick fel",
@@ -119,6 +120,16 @@
     "confirm": "Bekräfta",
     "done": "Tack! Din adress är bekräftad. Du får nu ett meddelande där du väljer lösenord. Därefter ger en administratör dig tillgång, och du får ett meddelande när det är klart.",
     "invalid": "Länken fungerar inte längre. Skapa kontot igen om den har gått ut."
+  },
+  "Roles": {
+    "USER": "Användare",
+    "AUTHOR": "Författare",
+    "EDITOR": "Redaktör",
+    "OBSERVER": "Observatör",
+    "BOARD": "Styrelse",
+    "TREASURER": "Kassör",
+    "ADMIN": "Administratör",
+    "SUPER_ADMIN": "Superadministratör"
   },
   "Users": {
     "users": "Användare",
@@ -191,14 +202,21 @@
     "applyText": "Hur har du varit med i spexet?",
     "applyHint": "T.ex. vilka spex och år",
     "applySubmit": "Skicka ansökan",
-    "applied": "Ansökan har skickats."
+    "applied": "Ansökan har skickats.",
+    "statusMember": "Du är medlem {year}",
+    "statusLifetime": "Du är livstidsmedlem sedan {year}",
+    "statusNotMember": "Du är inte medlem för {year} än",
+    "statusMemberHint": "Tack för att du stöttar FGV!",
+    "statusNotMemberHint": "Betala medlemsavgiften för att bli medlem.",
+    "statusNothingToPay": "Det finns inget att betala just nu.",
+    "showPayment": "Visa betalningen",
+    "applications": "Dina applikationer",
+    "applicationsHint": "FGV:s applikationer som du har tillgång till, med din roll i var och en."
   },
   "Pay": {
     "title": "Betala medlemsavgift",
-    "intro": "Välj avgift för varje år du vill betala för, eller engångsavgiften för livstidsmedlemskap.",
+    "intro": "Välj vilket medlemskap du vill betala för. År som du redan är medlem för visas inte.",
     "noFees": "Inga avgifter är öppna för betalning just nu.",
-    "forLife": "livstidsmedlemskap",
-    "lifeGroup": "Livstidsmedlemskap",
     "total": "Summa",
     "submit": "Gå vidare till betalning",
     "payTitle": "Betala din medlemsavgift",
@@ -208,7 +226,7 @@
     "bankAccount": "Bankkonto",
     "keepReference": "Behåll referensen oförändrad i meddelandet. Den gör att kassören hittar din betalning.",
     "openSwish": "Öppna Swish",
-    "qrAlt": "Swish-QR-kod",
+    "qrAlt": "Swish-QR-kod för {amount}",
     "iHavePaid": "Jag har betalat",
     "paidBy": "Vem betalade, om det var någon annan",
     "paidByHint": "T.ex. din sambo",
@@ -223,7 +241,24 @@
     "familyPending": "Ett familjemedlemskap: styrelsen lägger till de familjemedlemmar du angett.",
     "familyCount": "Ett familjemedlemskap för {count} personer.",
     "support": "stödmedlemskap",
-    "bankgiro": "Bankgiro"
+    "bankgiro": "Bankgiro",
+    "lifetimeMemberTitle": "Du är livstidsmedlem",
+    "lifetimeMember": "Ditt medlemskap gäller alla år framöver, så det finns inget att betala.",
+    "nothingToPayTitle": "Inget att betala just nu",
+    "nothingToPay": "Du är redan medlem, eller har en betalning på gång, för alla år som går att betala för.",
+    "yearQuestion": "Vilket år?",
+    "kindQuestion": "Vilket medlemskap för {year}?",
+    "kindQuestionLifetime": "Vilket medlemskap?",
+    "kindHints": {
+      "STANDARD": "Medlemskap för en person under året.",
+      "FAMILY": "En betalar och hela familjen blir medlemmar under året.",
+      "SUPPORT": "Stödmedlemskap för en person under året.",
+      "LIFETIME": "En engångsavgift. Gäller från {year} och alla år framöver."
+    },
+    "qrHint": "Skanna med Swish-appen. Nummer, belopp och referens är redan ifyllda.",
+    "copy": "Kopiera {label}",
+    "copied": "{label} har kopierats.",
+    "copyFailed": "Det gick inte att kopiera."
   },
   "Treasurer": {
     "title": "Betalningar",
@@ -257,7 +292,16 @@
     "attachFamily": "Lägg till familjemedlemmar",
     "recordedDone": "Betalningen har registrerats.",
     "cancelled": "Begäran har avbrutits.",
-    "undone": "Betalningen har tagits tillbaka."
+    "undone": "Betalningen har tagits tillbaka.",
+    "reference": "Referens",
+    "who": "Vem",
+    "amountShort": "Belopp",
+    "statusHeader": "Status",
+    "asked": "Begärd",
+    "recordFor": "Registrera betalning för {reference}",
+    "recordTitle": "Registrera betalning: {reference}",
+    "searchPlaceholder": "Sök referens eller namn…",
+    "waitingTitle": "Väntar på betalning"
   },
   "Fees": {
     "title": "Avgifter",
@@ -278,7 +322,26 @@
       "LIFETIME": "Livstid",
       "SUPPORT": "Stödmedlemskap"
     },
-    "saved": "Avgiften har sparats."
+    "saved": "Avgiften har sparats.",
+    "firstYear": "Första år",
+    "fromStart": "Från början",
+    "name": "Namn",
+    "amountShort": "Belopp",
+    "actions": "Åtgärder",
+    "openMenu": "Åtgärder för {name}",
+    "edit": "Redigera",
+    "restored": "Avgiften erbjuds igen.",
+    "retiredDone": "Avgiften har tagits ur bruk.",
+    "retired": "Ur bruk",
+    "current": "I år",
+    "upcoming": "Kommande",
+    "copied": "{count, plural, =0 {{year} har redan alla avgifter.} one {# avgift har lagts till för {year}.} other {# avgifter har lagts till för {year}.}}",
+    "copyTo": "Kopiera till {year}",
+    "noneYet": "Lägg till en avgift för att medlemmar ska kunna betala.",
+    "lifetimeTitle": "Livstidsmedlemskap",
+    "olderYears": "{count, plural, one {# äldre år} other {# äldre år}}",
+    "editTitle": "Redigera avgift",
+    "dialogHint": "Namnen visas för medlemmarna när de betalar. Ett belopp i hela kronor."
   },
   "Defaults": {
     "title": "Standardbehörighet",
@@ -351,13 +414,9 @@
     "status": "Status",
     "how": "Hur",
     "lastYear": "Förra året",
-    "any": "Alla",
-    "counting": "Medlemmar (betalt eller beviljat)",
     "wasMember": "Var medlemmar förra året",
     "wasNotMember": "Var inte medlemmar förra året",
-    "filter": "Filtrera",
     "counts": "Medlemmar genom åren",
-    "summary": "{year}: {members} medlemmar, {lifetime} på livstid, {joined} nya",
     "exportMembers": "Medlemslista (Excel)",
     "renewals": "Förnyelsepåminnelser",
     "membersHeader": "Medlemmar",
@@ -366,7 +425,6 @@
     "findSpexare": "Hitta en person",
     "searchName": "Sök på namn",
     "search": "Sök",
-    "list": "{year}: {count} i listan",
     "name": "Namn",
     "note": "Anteckning",
     "lifetimeFrom": "livstid från {year}",
@@ -388,7 +446,19 @@
       "MIGRATED": "Från Spexregistret"
     },
     "family": "familj",
-    "support": "stöd"
+    "support": "stöd",
+    "noneFound": "Ingen i registret matchar.",
+    "findSpexareHint": "Sök i Spexregistret, även bland dem som inte är medlemmar i år.",
+    "searchPlaceholder": "Sök namn eller anteckning…",
+    "kind": "Sort",
+    "kinds": {
+      "lifetime": "Livstid",
+      "family": "Familj",
+      "support": "Stöd",
+      "optedOut": "Vill inte ha påminnelser"
+    },
+    "empty": "Inga medlemmar det här året",
+    "membersIn": "Medlemmar {year}"
   },
   "Member": {
     "memberships": "Medlemskap",
@@ -434,14 +504,25 @@
     "title": "Förnyelsepåminnelser",
     "intro": "Förra årets medlemmar som inte har något för året än, inte är medlemmar på livstid och inte bett att få vara i fred får ett mejl med en betalningsbegäran och en personlig länk.",
     "year": "År",
-    "show": "Visa",
     "noFee": "Det finns ingen avgift för {year} än. En administratör lägger till den under Avgifter.",
     "fee": "Avgift",
     "recipients": "{count, plural, =0 {Ingen skulle få en påminnelse} one {# person skulle få en påminnelse} other {# personer skulle få en påminnelse}}",
-    "sample": "Bland dem",
     "send": "Skicka påminnelserna",
     "confirm": "Skicka {count, plural, one {# påminnelse} other {# påminnelser}}?",
-    "done": "Skickade: {sent}. Utelämnade (saknar mejladress, eller misslyckades): {skipped}."
+    "done": "Skickade: {sent}. Utelämnade (saknar mejladress, eller misslyckades): {skipped}.",
+    "name": "Namn",
+    "noEmail": "saknar e-post",
+    "noRecipients": "Ingen skulle få en påminnelse",
+    "searchPlaceholder": "Sök namn…",
+    "subject": "Ämne",
+    "message": "Meddelande",
+    "fixedPart": "Följs av (kan inte ändras; referens och länk är personliga)",
+    "resetText": "Återställ texten",
+    "noFeeTitle": "Ingen avgift",
+    "emailTitle": "E-postmeddelandet",
+    "emailHint": "Ändra ämnet och hälsningen om du vill. Beloppet, referensen och den personliga länken läggs till för varje mottagare.",
+    "nobodyToRemind": "Det finns ingen att påminna för det här året.",
+    "withoutEmail": "{count, plural, =0 {Alla har en e-postadress.} one {# saknar e-postadress och hoppas över.} other {# saknar e-postadress och hoppas över.}}"
   },
   "Personal": {
     "optOut": "Påminn mig inte igen",
@@ -474,7 +555,16 @@
     "reject": "Avslå",
     "confirmReject": "Avslå ansökan?",
     "accepted": "Ansökan har godkänts.",
-    "rejected": "Ansökan har avslagits."
+    "rejected": "Ansökan har avslagits.",
+    "pickHint": "Sök i registret och välj den sökande, eller skapa en ny spexare från kontot.",
+    "createNewHint": "Från kontots namn och e-postadress",
+    "name": "Sökande",
+    "text": "Ansökan",
+    "received": "Inkommen",
+    "open": "Öppna",
+    "openApplication": "Öppna ansökan från {name}",
+    "searchPlaceholder": "Sök sökande eller text…",
+    "receivedOn": "inkommen {date}"
   },
   "Settings": {
     "title": "Inställningar",
@@ -492,9 +582,38 @@
   "Maintenance": {
     "title": "Underhåll",
     "intro": "Jobb som körs av sig själva enligt schema. Kör ett nu om det behövs.",
-    "last": "Kördes senast {at}: {result}",
-    "never": "Har inte körts än.",
-    "run": "Kör nu"
+    "jobs": {
+      "PAYMENT_REMINDERS": {
+        "title": "Påminnelser om betalning",
+        "description": "Påminner en gång den som har en öppen betalningsbegäran som är tillräckligt gammal."
+      },
+      "BANK_CLEANUP": {
+        "title": "Rensning av banktransaktioner",
+        "description": "Tar bort omatchade banktransaktioner efter 90 dagar, och avfärdade transaktioners fingeravtryck efter ett år."
+      },
+      "UNVERIFIED_REGISTRATIONS": {
+        "title": "Obekräftade konton",
+        "description": "Tar bort konton vars e-postadress aldrig bekräftades."
+      },
+      "APPLICATION_CLEANUP": {
+        "title": "Rensning av ansökningar",
+        "description": "Tar bort ansökningar som avgjordes för mer än 12 månader sedan."
+      },
+      "EXPIRED_PERSONAL_LINKS": {
+        "title": "Utgångna personliga länkar",
+        "description": "Tar bort personliga betalningslänkar som har gått ut."
+      }
+    },
+    "failedBadge": "Misslyckades",
+    "schedule": "Schema",
+    "lastRun": "Senast",
+    "neverRun": "Har inte körts än",
+    "failed": "Misslyckades {at}",
+    "succeeded": "Lyckades {at}",
+    "result": "Resultat",
+    "handled": "{count, plural, =0 {Inget att göra} one {# hanterad} other {# hanterade}}",
+    "ran": "{job} har körts.",
+    "runNow": "Kör nu"
   },
   "Audit": {
     "title": "Granskningslogg",
@@ -567,6 +686,8 @@
     "delimiterInvalid": "Ange ett enda tecken.",
     "daysInvalid": "Ange ett antal dagar mellan 1 och 60.",
     "emailInvalid": "Ange en giltig e-postadress.",
-    "requestRequired": "Välj minst en begäran."
+    "requestRequired": "Välj minst en begäran.",
+    "membershipRequired": "Välj ett medlemskap.",
+    "oneLine": "Skriv på en rad."
   }
 }
