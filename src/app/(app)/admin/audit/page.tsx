@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bloomper/fgv-web-ui/ui/table";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { ServerPagination } from "@/components/server-pagination.client";
 import { pageSizeOf } from "@/utils/pagination";
 import { AUDIT_PAGE_SIZE, getAuditLog } from "@/lib/audit/audit.server";

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { RecordedTable, WaitingTable } from "@/components/treasurer/payments-tables.client";
 import { getPaymentsThisYear, getWaitingRequests } from "@/lib/payments/payments.server";
 import { Policies } from "@/utils/policy.server";

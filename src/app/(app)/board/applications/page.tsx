@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { ApplicationsTable } from "@/components/applications/applications-table.client";
 import { getPendingApplications } from "@/lib/applications/applications.server";
 import { Policies } from "@/utils/policy.server";

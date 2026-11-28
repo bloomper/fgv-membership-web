@@ -7,7 +7,7 @@ import { AttachForm } from "@/components/members/attach-form.client";
 import { getFamilyRequest, searchSpexare } from "@/lib/members/members.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /** The people a family request pays for, and a way to add more. */
 export default async function FamilyPage({

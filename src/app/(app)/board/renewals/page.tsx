@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@bloomper/fgv-web-ui/ui/card";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { RecipientsTable, RenewalChoice, RenewalForm } from "@/components/members/renewal-form.client";
 import { getFeeLevels } from "@/lib/membership/membership.server";
 import { getRenewalPreview } from "@/lib/members/members.server";

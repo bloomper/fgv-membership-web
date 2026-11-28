@@ -3,7 +3,7 @@ import { BankFormatForm } from "@/components/admin/bank-format-form.client";
 import { getBankFormats } from "@/lib/bank/bank.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /** The layout of each bank's CSV file, described once. */
 export default async function BankFormatsPage() {

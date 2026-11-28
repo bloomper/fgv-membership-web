@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { RunJobButton } from "@/components/admin/run-job-button.client";
 import { getMaintenanceJobs } from "@/lib/maintenance/maintenance.server";
 import { formatInstant } from "@/utils/format";

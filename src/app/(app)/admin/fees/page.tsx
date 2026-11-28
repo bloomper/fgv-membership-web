@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { FeesOverview } from "@/components/admin/fees-overview.client";
 import { getAllFeeLevels } from "@/lib/fees/fees.server";
 import { Policies } from "@/utils/policy.server";

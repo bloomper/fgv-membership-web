@@ -8,7 +8,7 @@ import { getUser } from "@/lib/users/users.server";
 import { formatDate } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /** One account: its access to each application, and what an administrator can do with it. */
 export default async function UserPage({ params }: { params: Promise<{ id: string }> }) {

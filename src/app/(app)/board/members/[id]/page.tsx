@@ -9,7 +9,7 @@ import { getMemberDetail } from "@/lib/members/members.server";
 import { formatAmount, formatInstant } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /** A member: memberships over the years, requests, the emails sent, and what the board may do for them. */
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {

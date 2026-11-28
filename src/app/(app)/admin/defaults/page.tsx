@@ -3,7 +3,7 @@ import { DefaultForm } from "@/components/admin/default-form.client";
 import { ACCESS_PROFILES, getDefaultAccess } from "@/lib/defaults/defaults.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /** The access a new account gets when it is made from a payment elsewhere. */
 export default async function DefaultsPage() {

@@ -6,12 +6,17 @@ import { normalizeLocale } from "@/utils/utils.server";
 import { normalizeTheme, SSO_CHECKED_COOKIE } from "@/utils/auth";
 
 /**
- * Starts signing in with Keycloak, showing its pages in the user's language and theme. With `silent=1` it only asks
- * Keycloak whether the user is already logged in to another FGV application (`prompt=none`), and remembers for a
- * minute that it asked, so a visitor without a Keycloak session gets the start page instead of a redirect loop.
+ * Starts signing in with Keycloak, showing its pages in the user's language and theme. With `silent=1`, which the app
+ * switcher of the other FGV applications and the start page use, it only asks Keycloak whether the user is already
+ * logged in to another FGV application (`prompt=none`), and remembers for a minute that it asked, so a visitor without
+ * a Keycloak session gets the start page instead of a redirect loop. Someone already logged in here goes straight in.
  */
 export const GET = async (req: NextRequest) => {
   const silent = req.nextUrl.searchParams.get("silent") === "1";
+
+  if (silent && (await auth.api.getSession({ headers: req.headers }))) {
+    redirect("/");
+  }
 
   const cookieLocale = req.cookies.get("locale")?.value;
   const locale = normalizeLocale(cookieLocale);

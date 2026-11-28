@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { CircleCheck } from "lucide-react";
 import { type FeeChoice, PayForm } from "@/components/membership/pay-form.client";
 import { getFeeLevels, getMyMembership } from "@/lib/membership/membership.server";

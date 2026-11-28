@@ -4,7 +4,7 @@ import { ImportForm } from "@/components/treasurer/import-form.client";
 import { getBankFormats } from "@/lib/bank/bank.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /** Upload the account's transactions as a CSV file from the bank. */
 export default async function ImportPage() {

@@ -4,7 +4,7 @@ import { BellRing, Download } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Card, CardContent } from "@bloomper/fgv-web-ui/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bloomper/fgv-web-ui/ui/table";
-import { Page, PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { FindSpexareDialog } from "@/components/members/find-spexare-dialog.client";
 import { MembersTable } from "@/components/members/members-table.client";
 import { MembersYearSelect } from "@/components/members/members-year-select.client";
