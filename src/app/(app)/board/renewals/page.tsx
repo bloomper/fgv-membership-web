@@ -21,7 +21,10 @@ export default async function RenewalsPage({
     const locale = await getLocale();
     const { year: yearParam, fee: feeParam } = await searchParams;
     const year = Number(yearParam) || new Date().getFullYear() + 1;
-    const fees = (await getFeeLevels()).filter((fee) => !fee.lifetime && fee.year === year);
+    // Renewal reminders are only for standard yearly fees (see RenewalService.fee on the server).
+    const fees = (await getFeeLevels()).filter(
+      (fee) => fee.kind === "STANDARD" && !fee.retired && fee.year === year,
+    );
     const fee = fees.find((candidate) => candidate.id === feeParam) ?? fees[0];
     const preview = fee ? await getRenewalPreview(year, fee.id) : null;
 
