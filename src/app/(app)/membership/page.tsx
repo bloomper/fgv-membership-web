@@ -155,6 +155,8 @@ export default async function MembershipPage() {
           )}
         </section>
 
+        {applySection}
+
         <section className="space-y-3">
           <div>
             <h2 className="text-lg font-semibold">{t("applications")}</h2>
@@ -169,8 +171,6 @@ export default async function MembershipPage() {
             }))}
           />
         </section>
-
-        {applySection}
       </Page>
     );
   });
