@@ -43,30 +43,34 @@ export function YearSelect({
     ...shown.map((year) => ({ value: String(year), label: String(year) })),
   ];
 
+  // One box around the trigger and Base UI's hidden input, so `space-y-*` in a labelled field doesn't put its gap
+  // below the trigger (Tailwind 4 spaces every child but the last) and lift it out of line with the fields beside it
   return (
-    <Select
-      items={items}
-      value={value === null ? "" : String(value)}
-      onValueChange={(next) => onChange(next ? Number(next) : null)}
-      disabled={disabled}
-    >
-      <SelectTrigger
-        id={id}
-        aria-label={label}
-        className={cn("w-28", className)}
+    <div>
+      <Select
+        items={items}
+        value={value === null ? "" : String(value)}
+        onValueChange={(next) => onChange(next ? Number(next) : null)}
+        disabled={disabled}
       >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((item) => (
-          <SelectItem
-            key={item.value}
-            value={item.value}
-          >
-            {item.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+        <SelectTrigger
+          id={id}
+          aria-label={label}
+          className={cn("w-28", className)}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((item) => (
+            <SelectItem
+              key={item.value}
+              value={item.value}
+            >
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
