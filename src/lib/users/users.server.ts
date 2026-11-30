@@ -1,12 +1,12 @@
 import "server-only";
 
 import { graphql } from "@/gql";
-import type { UserStatus } from "@/gql/graphql";
+import type { ApproveAccountInput, UserStatus } from "@/gql/graphql";
 import { runMutation, runQuery } from "@/lib/graphql.server";
 
 // The accounts of FGV's applications (admin.graphqls), which an administrator keeps.
 
-export const USER_STATUSES: UserStatus[] = ["PENDING", "ACTIVE", "DEACTIVATED", "UNVERIFIED"];
+export const USER_STATUSES: UserStatus[] = ["PENDING", "ACTIVE", "DEACTIVATED", "UNPAID", "UNVERIFIED"];
 
 const UsersQuery = graphql(`
     query Users($search: String, $status: UserStatus, $first: Int, $max: Int) {
@@ -21,6 +21,7 @@ const UserQuery = graphql(`
     query User($id: ID!) {
         user(id: $id) {
             id email displayName enabled emailVerified status createdAt registrationMessage
+            exempt exemptUntil exemptNote
             access { clientId name ladder highest consistent }
         }
     }
@@ -38,6 +39,34 @@ const SetApplicationAccessMutation = graphql(`
 
 const RejectUserMutation = graphql(`
     mutation RejectUser($id: ID!, $message: String, $notify: Boolean) { rejectUser(id: $id, message: $message, notify: $notify) }
+`);
+
+const NewAccountsQuery = graphql(`
+    query NewAccounts {
+        newAccounts { waiting spexareId user { id email displayName createdAt registrationMessage } }
+    }
+`);
+
+const UnpaidAccountsQuery = graphql(`
+    query UnpaidAccounts {
+        unpaidAccounts { spexareId user { id email displayName } }
+    }
+`);
+
+const ApproveAccountMutation = graphql(`
+    mutation ApproveAccount($userId: ID!, $input: ApproveAccountInput!) {
+        approveAccount(userId: $userId, input: $input) { waiting }
+    }
+`);
+
+const SetAccountExemptMutation = graphql(`
+    mutation SetAccountExempt($userId: ID!, $until: String, $note: String!) {
+        setAccountExempt(userId: $userId, until: $until, note: $note) { id }
+    }
+`);
+
+const RemoveAccountExemptMutation = graphql(`
+    mutation RemoveAccountExempt($userId: ID!) { removeAccountExempt(userId: $userId) { id } }
 `);
 
 const ResendVerificationMutation = graphql(`
@@ -82,4 +111,26 @@ export async function sendSetPasswordEmail(id: string) {
 
 export async function sendPasswordResetEmail(id: string) {
   await runMutation(SendPasswordResetEmailMutation, { id });
+}
+
+/** Registrants whose address is verified and who wait for approval, oldest first (spec 5.12). */
+export async function listNewAccounts() {
+  return (await runQuery(NewAccountsQuery, {}))?.newAccounts ?? [];
+}
+
+/** Who the payment rule would disable today (spec 5.14). */
+export async function listUnpaidAccounts() {
+  return (await runQuery(UnpaidAccountsQuery, {}))?.unpaidAccounts ?? [];
+}
+
+export async function approveAccount(userId: string, input: ApproveAccountInput) {
+  return (await runMutation(ApproveAccountMutation, { userId, input }))?.approveAccount;
+}
+
+export async function setAccountExempt(userId: string, until: string | null, note: string) {
+  await runMutation(SetAccountExemptMutation, { userId, until, note });
+}
+
+export async function removeAccountExempt(userId: string) {
+  await runMutation(RemoveAccountExemptMutation, { userId });
 }

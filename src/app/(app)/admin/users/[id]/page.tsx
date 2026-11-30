@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
-import { AccessForm, RejectForm, UserActionButton } from "@/components/admin/user-controls.client";
+import { ApproveForm } from "@/components/admin/approve-form.client";
+import { AccessForm, ExemptForm, RejectForm, UserActionButton } from "@/components/admin/user-controls.client";
+import { getFeeLevels } from "@/lib/membership/membership.server";
 import { GraphQLRequestError } from "@/lib/graphql.server";
-import { getUser } from "@/lib/users/users.server";
+import { getUser, listNewAccounts } from "@/lib/users/users.server";
 import { formatDate } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
@@ -28,6 +30,15 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
     }
 
     const pending = user.status === "PENDING" || user.status === "UNVERIFIED";
+    const approvable = user.status === "PENDING" && user.emailVerified;
+    const [waiting, fees, locale] = approvable
+      ? await Promise.all([
+          listNewAccounts().then((accounts) => accounts.find((account) => account.user.id === user.id)?.waiting ?? false),
+          getFeeLevels(),
+          getLocale(),
+        ])
+      : [false, [], "sv"];
+    const today = new Date().toISOString().slice(0, 10);
 
     return (
       <Page variant="content">
@@ -49,6 +60,36 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
           <section className="space-y-1">
             <h2 className="text-lg font-semibold">{t("registrationMessage")}</h2>
             <p className="rounded-lg border p-3 whitespace-pre-wrap">{user.registrationMessage}</p>
+          </section>
+        )}
+
+        {approvable && (
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold">{t("approve")}</h2>
+            {waiting ? (
+              <p
+                role="status"
+                className="text-sm"
+              >
+                {t("approvedWaiting")}
+              </p>
+            ) : (
+              <>
+                <p className="text-muted-foreground text-sm">{t("approveHelp")}</p>
+                <ApproveForm
+                  userId={user.id}
+                  today={today}
+                  fees={fees.map((fee) => ({
+                    id: fee.id,
+                    name: locale === "sv" ? fee.nameSv : fee.nameEn,
+                    kind: fee.kind,
+                    year: fee.year ?? null,
+                    lifetime: fee.lifetime,
+                    amount: fee.amount,
+                  }))}
+                />
+              </>
+            )}
           </section>
         )}
 
@@ -112,6 +153,21 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
             />
           </div>
         </section>
+
+        {!pending && (
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold">{t("payment")}</h2>
+            <p className="text-muted-foreground text-sm">
+              {user.status === "UNPAID" ? t("unpaidHelp") : t("paymentHelp")}
+            </p>
+            <ExemptForm
+              userId={user.id}
+              exempt={user.exempt}
+              until={user.exemptUntil ?? null}
+              note={user.exemptNote ?? null}
+            />
+          </section>
+        )}
 
         {pending && (
           <section className="space-y-3">

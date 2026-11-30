@@ -9,7 +9,7 @@ import { runMutation, runQuery } from "@/lib/graphql.server";
 const MembersQuery = graphql(`
     query Members($year: Int!, $status: String, $how: String, $was: Boolean) {
         members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {
-            membershipId spexareId name year lifetime status how note optedOut family support wasMemberLastYear
+            membershipId spexareId accountId name year lifetime status how note optedOut family support wasMemberLastYear
         }
     }
 `);

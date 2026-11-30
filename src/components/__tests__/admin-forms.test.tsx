@@ -29,6 +29,8 @@ vi.mock("@/app/(app)/admin/users/actions.server", () => ({
   setAccessAction,
   rejectUserAction: vi.fn(),
   userAction: vi.fn(),
+  setExemptAction: vi.fn(),
+  removeExemptAction: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -199,6 +201,8 @@ describe("SettingsForm", () => {
     payeeName: "FGV",
     reminderDays: 3,
     recipients: "a@example.org",
+    paymentDeadline: "03-31",
+    warningDays: 14,
   };
 
   it("keeps the reminder time between 1 and 60 days", async () => {

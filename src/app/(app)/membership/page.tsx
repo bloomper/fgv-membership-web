@@ -17,52 +17,45 @@ import { cn } from "@/utils/utils";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /**
- * A person's own membership: what they have and what waits for payment, or, for an account that is not linked to a
- * spexare, the application for membership.
+ * A person's own membership: what they have and what waits for payment. An account that is not linked to a spexare may
+ * hold support memberships, and is offered to apply to be linked (spec 4.2, 5.6).
  */
 export default async function MembershipPage() {
   return withPolicyPage(Policies.app.requireAccess, async () => {
     const t = await getTranslations("Membership");
     const { session } = await requireUser();
-    const mine = await getMyMembership();
-
-    if (!mine?.linked) {
-      const application = await getMyApplication();
-
-      return (
-        <Page>
-          <PageHeader
-            title={t("title")}
-            description={t("notLinked")}
-          />
-          {application?.status === "PENDING" ? (
-            <p
-              role="status"
-              className="font-semibold"
-            >
-              {t("applicationPending")}
-            </p>
-          ) : (
-            <>
-              {application?.status === "REJECTED" && (
-                <p role="status">
-                  {t("applicationRejected")}
-                  {application.decisionMessage ? `: ${application.decisionMessage}` : ""}
-                </p>
-              )}
-              <h2 className="text-lg font-semibold">{t("applyTitle")}</h2>
-              <p className="text-muted-foreground text-sm">{t("applyIntro")}</p>
-              <ApplyForm defaultName={session?.user.name ?? ""} />
-            </>
-          )}
-        </Page>
-      );
-    }
+    const found = await getMyMembership();
+    const mine = found ?? { linked: false, memberships: [], requests: [] };
+    const application = mine.linked ? null : await getMyApplication();
+    const applySection = !mine.linked && (
+      <section className="space-y-3">
+        {application?.status === "PENDING" ? (
+          <p
+            role="status"
+            className="font-semibold"
+          >
+            {t("applicationPending")}
+          </p>
+        ) : (
+          <>
+            {application?.status === "REJECTED" && (
+              <p role="status">
+                {t("applicationRejected")}
+                {application.decisionMessage ? `: ${application.decisionMessage}` : ""}
+              </p>
+            )}
+            <h2 className="text-lg font-semibold">{t("applyTitle")}</h2>
+            <p className="text-muted-foreground text-sm">{t("applyIntro")}</p>
+            <ApplyForm defaultName={session?.user.name ?? ""} />
+          </>
+        )}
+      </section>
+    );
 
     const waiting = mine.requests.filter((request) => request.status === "OPEN" || request.status === "REPORTED");
     const [fees, applications] = await Promise.all([getFeeLevels(), getMyApplicationAccess()]);
     const thisYear = new Date().getFullYear();
-    const offer = payable(fees, mine.memberships, thisYear);
+    const offer = payable(fees, mine.memberships, thisYear, mine.linked);
     const canPay = offer.years.length > 0 || !!offer.lifetime;
     const counts = (status: string) => status === "PAID" || status === "WAIVED";
     const lifetime = mine.memberships.find((membership) => membership.lifetime && counts(membership.status));
@@ -79,7 +72,7 @@ export default async function MembershipPage() {
         render={<Link href="/membership/pay" />}
       >
         <CreditCard />
-        {t("pay")}
+        {mine.linked ? t("pay") : t("paySupport")}
       </Button>
     );
 
@@ -87,6 +80,7 @@ export default async function MembershipPage() {
       <Page variant="content">
         <PageHeader
           title={t("title")}
+          description={mine.linked ? undefined : t("notLinked")}
           actions={payButton}
         />
 
@@ -175,6 +169,8 @@ export default async function MembershipPage() {
             }))}
           />
         </section>
+
+        {applySection}
       </Page>
     );
   });

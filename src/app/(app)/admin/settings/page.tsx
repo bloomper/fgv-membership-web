@@ -26,6 +26,8 @@ export default async function SettingsPage() {
               payeeName: settings.payeeName ?? "",
               reminderDays: settings.reminderDays,
               recipients: settings.recipients.join("\n"),
+              paymentDeadline: settings.paymentDeadline.replace(/^--/, ""),
+              warningDays: settings.warningDays,
             }}
           />
         )}

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
+import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bloomper/fgv-web-ui/ui/table";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { UsersToolbar } from "@/components/admin/users-toolbar.client";
 import { ServerPagination } from "@/components/server-pagination.client";
 import { pageSizeOf } from "@/utils/pagination";
-import { listUsers, USER_STATUSES } from "@/lib/users/users.server";
+import { listNewAccounts, listUsers, USER_STATUSES } from "@/lib/users/users.server";
 import { formatDate } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
@@ -26,7 +27,11 @@ export default async function UsersPage({
     const selected = USER_STATUSES.find((candidate) => candidate === status);
     const pageSize = pageSizeOf(size, DEFAULT_PAGE_SIZE);
     const current = Math.max(1, Number(page) || 1);
-    const users = await listUsers(q, selected, (current - 1) * pageSize, pageSize);
+    const [users, newAccounts] = await Promise.all([
+      listUsers(q, selected, (current - 1) * pageSize, pageSize),
+      listNewAccounts(),
+    ]);
+    const toApprove = newAccounts.filter((account) => !account.waiting).length;
     const pages = Math.max(1, Math.ceil((users?.total ?? 0) / pageSize));
     const filtered = !!q || !!selected;
 
@@ -35,6 +40,25 @@ export default async function UsersPage({
         <PageHeader
           title={t("title")}
           badges={users ? <Badge variant="secondary">{users.total}</Badge> : undefined}
+          actions={
+            <>
+              <Button
+                variant={toApprove > 0 ? "default" : "outline"}
+                nativeButton={false}
+                render={<Link href="/admin/users/new" />}
+              >
+                {t("newAccounts")}
+                {toApprove > 0 && <Badge variant="secondary">{toApprove}</Badge>}
+              </Button>
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<Link href="/admin/users/unpaid" />}
+              >
+                {t("unpaidAccounts")}
+              </Button>
+            </>
+          }
         />
         <div className="space-y-4">
           <UsersToolbar

@@ -14,7 +14,8 @@ import { MEMBER_HOWS, MEMBER_STATUSES } from "@/lib/members/schema";
 
 export type MemberRow = {
   id: string;
-  spexareId: string;
+  /** Null for a support member who is not a spexare; the account holds the membership (spec 4.2). */
+  spexareId: string | null;
   name: string;
   year: number;
   lifetime: boolean;
@@ -91,12 +92,16 @@ export function MembersTable({ rows, toolbarStart }: { rows: MemberRow[]; toolba
 
           return (
             <div className="flex min-w-40 flex-wrap items-center gap-x-2 gap-y-1 whitespace-normal">
-              <Link
-                className="text-link hover:text-link/80 font-medium"
-                href={`/board/members/${member.spexareId}`}
-              >
-                {member.name}
-              </Link>
+              {member.spexareId ? (
+                <Link
+                  className="text-link hover:text-link/80 font-medium"
+                  href={`/board/members/${member.spexareId}`}
+                >
+                  {member.name}
+                </Link>
+              ) : (
+                <span className="font-medium">{member.name}</span>
+              )}
               {marks.map((mark) => (
                 <Badge
                   key={mark}

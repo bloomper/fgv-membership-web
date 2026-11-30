@@ -23,7 +23,8 @@ describe("payable", () => {
     const offer = payable(fees, [], 2026);
 
     expect(offer.years.map((year) => year.year)).toEqual([2026, 2027]);
-    expect(offer.years[0].fees.map((candidate) => candidate.id)).toEqual(["s26", "u26", "f26"]);
+    // A spexare is not offered the support fee (spec 4.2)
+    expect(offer.years[0].fees.map((candidate) => candidate.id)).toEqual(["s26", "f26"]);
     expect(offer.lifetime?.id).toBe("life");
     expect(offer.lifetimeMember).toBe(false);
   });
@@ -57,5 +58,13 @@ describe("payable", () => {
 
   it("does not offer a life fee that starts in a later year", () => {
     expect(payable([fee("life28", 2028, "LIFETIME")], [], 2026).lifetime).toBeNull();
+  });
+
+  it("offers an account that is not linked to a spexare only the support fee, and no life membership", () => {
+    const offer = payable(fees, [], 2026, false);
+
+    expect(offer.years.map((year) => year.year)).toEqual([2026]);
+    expect(offer.years[0].fees.map((candidate) => candidate.id)).toEqual(["u26"]);
+    expect(offer.lifetime).toBeNull();
   });
 });

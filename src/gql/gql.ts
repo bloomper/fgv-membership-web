@@ -34,7 +34,7 @@ type Documents = {
     "\n    mutation FeeLevelRetire($id: ID!, $retired: Boolean!) { feeLevelRetire(id: $id, retired: $retired) { id } }\n": typeof types.FeeLevelRetireDocument,
     "\n    query MaintenanceJobs { maintenanceJobs { name schedule lastRun lastResult lastSucceeded handled } }\n": typeof types.MaintenanceJobsDocument,
     "\n    mutation RunMaintenanceJob($name: String!) { runMaintenanceJob(name: $name) { name lastResult } }\n": typeof types.RunMaintenanceJobDocument,
-    "\n    query Members($year: Int!, $status: String, $how: String, $was: Boolean) {\n        members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {\n            membershipId spexareId name year lifetime status how note optedOut family support wasMemberLastYear\n        }\n    }\n": typeof types.MembersDocument,
+    "\n    query Members($year: Int!, $status: String, $how: String, $was: Boolean) {\n        members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {\n            membershipId spexareId accountId name year lifetime status how note optedOut family support wasMemberLastYear\n        }\n    }\n": typeof types.MembersDocument,
     "\n    query MemberTrend { memberTrend { year members lifetime joined } }\n": typeof types.MemberTrendDocument,
     "\n    query MemberDetail($id: ID!) {\n        memberDetail(spexareId: $id) {\n            spexare { id firstName lastName email }\n            optedOut\n            memberships { id year lifetime status how note }\n            requests { id reference amount paid status memberships { year } }\n            emails { kind sentAt }\n        }\n    }\n": typeof types.MemberDetailDocument,
     "\n    query SpexareSearch($q: String!) { spexareSearch(q: $q) { id firstName lastName email } }\n": typeof types.SpexareSearchDocument,
@@ -59,13 +59,18 @@ type Documents = {
     "\n    mutation RecordPayment($requestId: ID!, $paidOn: String!, $amount: Int!, $how: PaymentHow!, $note: String) {\n        recordPayment(requestId: $requestId, paidOn: $paidOn, amount: $amount, how: $how, note: $note) { id }\n    }\n": typeof types.RecordPaymentDocument,
     "\n    mutation CancelPaymentRequest($id: ID!) { cancelPaymentRequest(id: $id) { id } }\n": typeof types.CancelPaymentRequestDocument,
     "\n    mutation UndoPayment($id: ID!) { undoPayment(id: $id) }\n": typeof types.UndoPaymentDocument,
-    "\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients } }\n": typeof types.SettingsDocument,
+    "\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients paymentDeadline warningDays } }\n": typeof types.SettingsDocument,
     "\n    mutation SaveSettings($input: SettingsInput!) { saveSettings(input: $input) { reminderDays } }\n": typeof types.SaveSettingsDocument,
     "\n    query Users($search: String, $status: UserStatus, $first: Int, $max: Int) {\n        users(search: $search, status: $status, first: $first, max: $max) {\n            total\n            items { id email displayName status createdAt }\n        }\n    }\n": typeof types.UsersDocument,
-    "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            access { clientId name ladder highest consistent }\n        }\n    }\n": typeof types.UserDocument,
+    "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n": typeof types.UserDocument,
     "\n    mutation SetUserEnabled($id: ID!, $enabled: Boolean!) { setUserEnabled(id: $id, enabled: $enabled) { id } }\n": typeof types.SetUserEnabledDocument,
     "\n    mutation SetApplicationAccess($userId: ID!, $clientId: String!, $role: String, $notify: Boolean) {\n        setApplicationAccess(userId: $userId, clientId: $clientId, role: $role, notify: $notify) { clientId }\n    }\n": typeof types.SetApplicationAccessDocument,
     "\n    mutation RejectUser($id: ID!, $message: String, $notify: Boolean) { rejectUser(id: $id, message: $message, notify: $notify) }\n": typeof types.RejectUserDocument,
+    "\n    query NewAccounts {\n        newAccounts { waiting spexareId user { id email displayName createdAt registrationMessage } }\n    }\n": typeof types.NewAccountsDocument,
+    "\n    query UnpaidAccounts {\n        unpaidAccounts { spexareId user { id email displayName } }\n    }\n": typeof types.UnpaidAccountsDocument,
+    "\n    mutation ApproveAccount($userId: ID!, $input: ApproveAccountInput!) {\n        approveAccount(userId: $userId, input: $input) { waiting }\n    }\n": typeof types.ApproveAccountDocument,
+    "\n    mutation SetAccountExempt($userId: ID!, $until: String, $note: String!) {\n        setAccountExempt(userId: $userId, until: $until, note: $note) { id }\n    }\n": typeof types.SetAccountExemptDocument,
+    "\n    mutation RemoveAccountExempt($userId: ID!) { removeAccountExempt(userId: $userId) { id } }\n": typeof types.RemoveAccountExemptDocument,
     "\n    mutation ResendVerification($id: ID!) { resendVerification(id: $id) }\n": typeof types.ResendVerificationDocument,
     "\n    mutation SendSetPasswordEmail($id: ID!) { sendSetPasswordEmail(id: $id) }\n": typeof types.SendSetPasswordEmailDocument,
     "\n    mutation SendPasswordResetEmail($id: ID!) { sendPasswordResetEmail(id: $id) }\n": typeof types.SendPasswordResetEmailDocument,
@@ -91,7 +96,7 @@ const documents: Documents = {
     "\n    mutation FeeLevelRetire($id: ID!, $retired: Boolean!) { feeLevelRetire(id: $id, retired: $retired) { id } }\n": types.FeeLevelRetireDocument,
     "\n    query MaintenanceJobs { maintenanceJobs { name schedule lastRun lastResult lastSucceeded handled } }\n": types.MaintenanceJobsDocument,
     "\n    mutation RunMaintenanceJob($name: String!) { runMaintenanceJob(name: $name) { name lastResult } }\n": types.RunMaintenanceJobDocument,
-    "\n    query Members($year: Int!, $status: String, $how: String, $was: Boolean) {\n        members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {\n            membershipId spexareId name year lifetime status how note optedOut family support wasMemberLastYear\n        }\n    }\n": types.MembersDocument,
+    "\n    query Members($year: Int!, $status: String, $how: String, $was: Boolean) {\n        members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {\n            membershipId spexareId accountId name year lifetime status how note optedOut family support wasMemberLastYear\n        }\n    }\n": types.MembersDocument,
     "\n    query MemberTrend { memberTrend { year members lifetime joined } }\n": types.MemberTrendDocument,
     "\n    query MemberDetail($id: ID!) {\n        memberDetail(spexareId: $id) {\n            spexare { id firstName lastName email }\n            optedOut\n            memberships { id year lifetime status how note }\n            requests { id reference amount paid status memberships { year } }\n            emails { kind sentAt }\n        }\n    }\n": types.MemberDetailDocument,
     "\n    query SpexareSearch($q: String!) { spexareSearch(q: $q) { id firstName lastName email } }\n": types.SpexareSearchDocument,
@@ -116,13 +121,18 @@ const documents: Documents = {
     "\n    mutation RecordPayment($requestId: ID!, $paidOn: String!, $amount: Int!, $how: PaymentHow!, $note: String) {\n        recordPayment(requestId: $requestId, paidOn: $paidOn, amount: $amount, how: $how, note: $note) { id }\n    }\n": types.RecordPaymentDocument,
     "\n    mutation CancelPaymentRequest($id: ID!) { cancelPaymentRequest(id: $id) { id } }\n": types.CancelPaymentRequestDocument,
     "\n    mutation UndoPayment($id: ID!) { undoPayment(id: $id) }\n": types.UndoPaymentDocument,
-    "\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients } }\n": types.SettingsDocument,
+    "\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients paymentDeadline warningDays } }\n": types.SettingsDocument,
     "\n    mutation SaveSettings($input: SettingsInput!) { saveSettings(input: $input) { reminderDays } }\n": types.SaveSettingsDocument,
     "\n    query Users($search: String, $status: UserStatus, $first: Int, $max: Int) {\n        users(search: $search, status: $status, first: $first, max: $max) {\n            total\n            items { id email displayName status createdAt }\n        }\n    }\n": types.UsersDocument,
-    "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            access { clientId name ladder highest consistent }\n        }\n    }\n": types.UserDocument,
+    "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n": types.UserDocument,
     "\n    mutation SetUserEnabled($id: ID!, $enabled: Boolean!) { setUserEnabled(id: $id, enabled: $enabled) { id } }\n": types.SetUserEnabledDocument,
     "\n    mutation SetApplicationAccess($userId: ID!, $clientId: String!, $role: String, $notify: Boolean) {\n        setApplicationAccess(userId: $userId, clientId: $clientId, role: $role, notify: $notify) { clientId }\n    }\n": types.SetApplicationAccessDocument,
     "\n    mutation RejectUser($id: ID!, $message: String, $notify: Boolean) { rejectUser(id: $id, message: $message, notify: $notify) }\n": types.RejectUserDocument,
+    "\n    query NewAccounts {\n        newAccounts { waiting spexareId user { id email displayName createdAt registrationMessage } }\n    }\n": types.NewAccountsDocument,
+    "\n    query UnpaidAccounts {\n        unpaidAccounts { spexareId user { id email displayName } }\n    }\n": types.UnpaidAccountsDocument,
+    "\n    mutation ApproveAccount($userId: ID!, $input: ApproveAccountInput!) {\n        approveAccount(userId: $userId, input: $input) { waiting }\n    }\n": types.ApproveAccountDocument,
+    "\n    mutation SetAccountExempt($userId: ID!, $until: String, $note: String!) {\n        setAccountExempt(userId: $userId, until: $until, note: $note) { id }\n    }\n": types.SetAccountExemptDocument,
+    "\n    mutation RemoveAccountExempt($userId: ID!) { removeAccountExempt(userId: $userId) { id } }\n": types.RemoveAccountExemptDocument,
     "\n    mutation ResendVerification($id: ID!) { resendVerification(id: $id) }\n": types.ResendVerificationDocument,
     "\n    mutation SendSetPasswordEmail($id: ID!) { sendSetPasswordEmail(id: $id) }\n": types.SendSetPasswordEmailDocument,
     "\n    mutation SendPasswordResetEmail($id: ID!) { sendPasswordResetEmail(id: $id) }\n": types.SendPasswordResetEmailDocument,
@@ -225,7 +235,7 @@ export function graphql(source: "\n    mutation RunMaintenanceJob($name: String!
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query Members($year: Int!, $status: String, $how: String, $was: Boolean) {\n        members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {\n            membershipId spexareId name year lifetime status how note optedOut family support wasMemberLastYear\n        }\n    }\n"): (typeof documents)["\n    query Members($year: Int!, $status: String, $how: String, $was: Boolean) {\n        members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {\n            membershipId spexareId name year lifetime status how note optedOut family support wasMemberLastYear\n        }\n    }\n"];
+export function graphql(source: "\n    query Members($year: Int!, $status: String, $how: String, $was: Boolean) {\n        members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {\n            membershipId spexareId accountId name year lifetime status how note optedOut family support wasMemberLastYear\n        }\n    }\n"): (typeof documents)["\n    query Members($year: Int!, $status: String, $how: String, $was: Boolean) {\n        members(year: $year, status: $status, how: $how, wasMemberLastYear: $was) {\n            membershipId spexareId accountId name year lifetime status how note optedOut family support wasMemberLastYear\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -325,7 +335,7 @@ export function graphql(source: "\n    mutation UndoPayment($id: ID!) { undoPaym
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients } }\n"): (typeof documents)["\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients } }\n"];
+export function graphql(source: "\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients paymentDeadline warningDays } }\n"): (typeof documents)["\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients paymentDeadline warningDays } }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -337,7 +347,7 @@ export function graphql(source: "\n    query Users($search: String, $status: Use
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            access { clientId name ladder highest consistent }\n        }\n    }\n"): (typeof documents)["\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            access { clientId name ladder highest consistent }\n        }\n    }\n"];
+export function graphql(source: "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n"): (typeof documents)["\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -350,6 +360,26 @@ export function graphql(source: "\n    mutation SetApplicationAccess($userId: ID
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    mutation RejectUser($id: ID!, $message: String, $notify: Boolean) { rejectUser(id: $id, message: $message, notify: $notify) }\n"): (typeof documents)["\n    mutation RejectUser($id: ID!, $message: String, $notify: Boolean) { rejectUser(id: $id, message: $message, notify: $notify) }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query NewAccounts {\n        newAccounts { waiting spexareId user { id email displayName createdAt registrationMessage } }\n    }\n"): (typeof documents)["\n    query NewAccounts {\n        newAccounts { waiting spexareId user { id email displayName createdAt registrationMessage } }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query UnpaidAccounts {\n        unpaidAccounts { spexareId user { id email displayName } }\n    }\n"): (typeof documents)["\n    query UnpaidAccounts {\n        unpaidAccounts { spexareId user { id email displayName } }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation ApproveAccount($userId: ID!, $input: ApproveAccountInput!) {\n        approveAccount(userId: $userId, input: $input) { waiting }\n    }\n"): (typeof documents)["\n    mutation ApproveAccount($userId: ID!, $input: ApproveAccountInput!) {\n        approveAccount(userId: $userId, input: $input) { waiting }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation SetAccountExempt($userId: ID!, $until: String, $note: String!) {\n        setAccountExempt(userId: $userId, until: $until, note: $note) { id }\n    }\n"): (typeof documents)["\n    mutation SetAccountExempt($userId: ID!, $until: String, $note: String!) {\n        setAccountExempt(userId: $userId, until: $until, note: $note) { id }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation RemoveAccountExempt($userId: ID!) { removeAccountExempt(userId: $userId) { id } }\n"): (typeof documents)["\n    mutation RemoveAccountExempt($userId: ID!) { removeAccountExempt(userId: $userId) { id } }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

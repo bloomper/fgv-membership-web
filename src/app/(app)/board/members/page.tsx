@@ -91,8 +91,8 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           }
           rows={members.map((member) => ({
             id: member.membershipId,
-            spexareId: member.spexareId,
-            name: member.name ?? member.spexareId,
+            spexareId: member.spexareId ?? null,
+            name: member.name ?? member.spexareId ?? member.accountId ?? "",
             year: member.year,
             lifetime: member.lifetime,
             status: member.status,

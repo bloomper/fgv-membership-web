@@ -17,7 +17,8 @@ export default async function PayPage() {
     const locale = await getLocale();
     const [fees, mine] = await Promise.all([getFeeLevels(), getMyMembership()]);
     const thisYear = new Date().getFullYear();
-    const offer = payable(fees, mine?.memberships ?? [], thisYear);
+    // An account that is not linked to a spexare is offered support fees only (spec 4.2)
+    const offer = payable(fees, mine?.memberships ?? [], thisYear, mine?.linked ?? false);
     const choice = (fee: (typeof fees)[number]): FeeChoice => ({
       id: fee.id,
       name: locale === "sv" ? fee.nameSv : fee.nameEn,
