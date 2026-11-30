@@ -66,7 +66,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {detail.memberships.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("none")}</p>
           ) : (
-            <ul className="space-y-1">
+            <ul className="space-y-1 text-sm">
               {detail.memberships.map((m) => (
                 <li
                   key={m.id}
@@ -76,8 +76,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                   <Badge variant={m.status === "PAID" || m.status === "WAIVED" ? "default" : "secondary"}>
                     {tm(`statuses.${m.status}`)}
                   </Badge>
-                  {m.how && <span className="text-muted-foreground text-sm">{tm(`hows.${m.how}`)}</span>}
-                  {m.note && <span className="text-muted-foreground text-sm">({m.note})</span>}
+                  {m.how && <span className="text-muted-foreground">{tm(`hows.${m.how}`)}</span>}
+                  {m.note && <span className="text-muted-foreground">({m.note})</span>}
                 </li>
               ))}
             </ul>
@@ -89,7 +89,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {detail.requests.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("none")}</p>
           ) : (
-            <ul className="space-y-1">
+            <ul className="space-y-1 text-sm">
               {detail.requests.map((r) => (
                 <li key={r.id}>
                   <span className="font-mono">{r.reference}</span> – {formatAmount(r.amount)} (
@@ -106,7 +106,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {detail.emails.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("none")}</p>
           ) : (
-            <ul className="space-y-1">
+            <ul className="space-y-1 text-sm">
               {detail.emails.map((e) => (
                 <li key={e.sentAt}>
                   {formatInstant(e.sentAt)} – {t(`emailKinds.${e.kind}`)}

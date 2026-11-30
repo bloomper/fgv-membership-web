@@ -41,7 +41,7 @@ export default async function FamilyPage({
         )}
         <section className="space-y-1">
           <h2 className="text-lg font-semibold">{t("members")}</h2>
-          <ul>
+          <ul className="text-sm">
             {request.familyMembers.map((person) => (
               <li key={person.id}>
                 {person.firstName} {person.lastName}
