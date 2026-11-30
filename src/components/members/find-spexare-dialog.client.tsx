@@ -23,39 +23,51 @@ export function SpexareSearch({
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<FoundSpexare[] | null>(null);
   const [pending, startTransition] = useTransition();
+  const search = () => {
+    if (pending || !query.trim()) {
+      return;
+    }
+    startTransition(async () => {
+      const result = await searchSpexareAction(query);
 
+      if (feedback(result)) {
+        setFound(result.data);
+      }
+    });
+  };
+
+  // Not a <form>: the search is used inside other forms (approving an account), and forms cannot be nested
   return (
     <div className="space-y-3">
-      <form
+      <div
+        role="search"
         className="flex gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          startTransition(async () => {
-            const result = await searchSpexareAction(query);
-
-            if (feedback(result)) {
-              setFound(result.data);
-            }
-          });
-        }}
       >
         <Input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              // Searches, and keeps Enter from submitting a form around the search
+              event.preventDefault();
+              search();
+            }
+          }}
           placeholder={t("searchName")}
           aria-label={t("searchName")}
           autoFocus={autoFocus}
         />
         <Button
-          type="submit"
+          type="button"
           variant="outline"
           disabled={pending || !query.trim()}
+          onClick={search}
         >
           {pending ? <Loader2 className="animate-spin" /> : <Search />}
           {t("search")}
         </Button>
-      </form>
+      </div>
       {found !== null &&
         (found.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t("noneFound")}</p>

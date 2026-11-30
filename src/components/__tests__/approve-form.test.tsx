@@ -4,9 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { ApproveForm } from "@/components/admin/approve-form.client";
 
 const approveAccountAction = vi.hoisted(() => vi.fn());
+const searchSpexareAction = vi.hoisted(() => vi.fn());
 
 vi.mock("@/app/(app)/admin/users/actions.server", () => ({ approveAccountAction }));
-vi.mock("@/app/(app)/board/actions.server", () => ({ searchSpexareAction: vi.fn() }));
+vi.mock("@/app/(app)/board/actions.server", () => ({ searchSpexareAction }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -73,5 +74,25 @@ describe("ApproveForm", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("required");
     expect(approveAccountAction).not.toHaveBeenCalled();
+  });
+
+  it("searches the register on Enter without submitting the approval", async () => {
+    searchSpexareAction.mockResolvedValue({ ok: true, data: [{ id: "sp-1", name: "Greta Garbo", email: null }] });
+    render(
+      <ApproveForm
+        userId="u1"
+        fees={fees}
+        today="2026-11-30"
+      />
+    );
+
+    await userEvent.click(screen.getByLabelText(/spexareExisting/));
+    await userEvent.type(screen.getByRole("searchbox"), "Greta{Enter}");
+
+    expect(await screen.findByText("Greta Garbo")).toBeInTheDocument();
+    expect(searchSpexareAction).toHaveBeenCalledWith("Greta");
+    expect(approveAccountAction).not.toHaveBeenCalled();
+    // The search is not a form of its own inside the approval's form
+    expect(document.querySelectorAll("form form")).toHaveLength(0);
   });
 });
