@@ -10,11 +10,13 @@ const redirect = vi.hoisted(() =>
 );
 const signInSocial = vi.hoisted(() => vi.fn());
 const getSession = vi.hoisted(() => vi.fn());
+const getSessionContext = vi.hoisted(() => vi.fn());
 const store = vi.hoisted(() => ({ has: vi.fn(), set: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("next/headers", () => ({ cookies: async () => store }));
 vi.mock("@/auth", () => ({ auth: { api: { signInSocial, getSession } } }));
+vi.mock("@/utils/auth.server", () => ({ getSessionContext }));
 
 const request = (path: string, cookie = "") =>
   new NextRequest(`https://app.test${path}`, { headers: cookie ? { cookie } : {} });
@@ -23,6 +25,7 @@ describe("logging in", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getSession.mockResolvedValue(null);
+    getSessionContext.mockResolvedValue({ session: null, accessToken: null, roles: [] });
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
@@ -45,10 +48,19 @@ describe("logging in", () => {
   });
 
   it("lets someone who is logged in here straight in on a silent login", async () => {
-    getSession.mockResolvedValue({ user: { id: "u1" } });
+    getSessionContext.mockResolvedValue({ session: { user: { id: "u1" } }, accessToken: "token", roles: [] });
 
     await expect(login(request("/api/auth/login?silent=1"))).rejects.toThrow("redirect:/");
     expect(signInSocial).not.toHaveBeenCalled();
+  });
+
+  it("asks Keycloak again for a session whose access token can no longer be had, instead of looping", async () => {
+    // The start page treats such a session as logged out and sends the visitor here
+    getSession.mockResolvedValue({ user: { id: "u1" } });
+    signInSocial.mockResolvedValue({ url: "https://auth.test/authorize" });
+
+    await expect(login(request("/api/auth/login?silent=1"))).rejects.toThrow("redirect:https://auth.test/authorize");
+    expect(store.set).toHaveBeenCalledWith("sso_checked", "1", expect.objectContaining({ maxAge: 60 }));
   });
 
   it("fails loudly when Keycloak gives no address", async () => {
