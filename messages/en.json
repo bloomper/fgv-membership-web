@@ -695,6 +695,10 @@
         "title": "Application cleanup",
         "description": "Removes applications decided more than 12 months ago."
       },
+      "ACCOUNTS_FOLLOW_PAYMENT": {
+        "title": "Accounts that follow payment",
+        "description": "Gives waiting new accounts their access, warns accounts that are not paid for before the payment deadline, disables them from it and enables them again when paid."
+      },
       "EXPIRED_PERSONAL_LINKS": {
         "title": "Expired personal links",
         "description": "Removes personal payment links that have expired."

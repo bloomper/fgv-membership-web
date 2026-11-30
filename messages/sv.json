@@ -695,6 +695,10 @@
         "title": "Rensning av ansökningar",
         "description": "Tar bort ansökningar som avgjordes för mer än 12 månader sedan."
       },
+      "ACCOUNTS_FOLLOW_PAYMENT": {
+        "title": "Konton som följer betalning",
+        "description": "Ger väntande nya konton deras åtkomst, varnar konton som inte är betalda före betalningsfristen, stänger dem från den och öppnar dem igen vid betalning."
+      },
       "EXPIRED_PERSONAL_LINKS": {
         "title": "Utgångna personliga länkar",
         "description": "Tar bort personliga betalningslänkar som har gått ut."
