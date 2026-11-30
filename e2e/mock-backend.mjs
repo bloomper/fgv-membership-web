@@ -135,6 +135,9 @@ function handleGraphql(raw, res, authorization) {
       requests: state.requests.map((r) => request(r.id)),
     };
   }
+  if (query.includes("query Payee")) {
+    data.payee = payee();
+  }
   if (query.includes("myApplication")) {
     data.myApplication = null;
   }

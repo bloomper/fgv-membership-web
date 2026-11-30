@@ -4,6 +4,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { PaymentDetails } from "@/components/payment/payment-details.client";
 import { ReportPaidForm } from "@/components/payment/report-paid-form.client";
 import { getPaymentRequest } from "@/lib/membership/membership.server";
+import { hasPayee } from "@/lib/membership/payee";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
 import { reportPaidAction } from "@/app/(app)/membership/actions.server";
@@ -58,7 +59,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
               swishLink={request.swishLink}
               qr={request.qr}
             />
-            {request.status === "REPORTED" ? (
+            {!hasPayee(request.payee) ? null : request.status === "REPORTED" ? (
               <p
                 role="status"
                 className="font-semibold"

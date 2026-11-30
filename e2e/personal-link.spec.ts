@@ -9,7 +9,7 @@ test("a personal link opens the payment request without logging in", async ({ br
   await page.goto(`/pay/${TOKEN}`);
 
   await expect(page.getByText("FGV26ABCD")).toBeVisible();
-  await expect(page.getByText(/200\s*kr/)).toBeVisible();
+  await expect(page.getByText(/^Betala 200\s*kr med Swish eller till bankgirot, och skriv referensen som meddelande\.$/)).toBeVisible();
   await expect(page.getByText("123-4567")).toBeVisible();
 
   await page.getByRole("button", { name: "Jag har betalat" }).click();

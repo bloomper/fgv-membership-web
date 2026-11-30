@@ -188,7 +188,7 @@
     "approveHelp": "Koppla kontot till en spexare och bestäm om medlemskap. Tillgången kommer från medlemskapet: direkt om det beviljas eller redan är betalt, annars när betalningen är registrerad.",
     "approvedWaiting": "Kontot är godkänt och väntar på betalning. Det får standardåtkomsten för sin medlemstyp så fort medlemskapet räknas.",
     "payment": "Betalning",
-    "paymentHelp": "Konton utan medlemskap som räknas för året stängs från betalningsfristen. Ett undantaget konto stängs aldrig.",
+    "paymentHelp": "Den som inte är medlem för året när betalningsfristen har passerat får sitt konto stängt. Ett undantaget konto stängs aldrig.",
     "unpaidHelp": "Kontot är stängt för att medlemsavgiften inte är betald. Det öppnas igen automatiskt vid betalning. Aktiverar du det för hand är det undantaget året ut.",
     "exemptUntil": "Undantaget till och med {until}",
     "exemptForGood": "Undantaget tills vidare",
@@ -318,7 +318,15 @@
     "qrHint": "Skanna med Swish-appen. Nummer, belopp och referens är redan ifyllda.",
     "copy": "Kopiera {label}",
     "copied": "{label} har kopierats.",
-    "copyFailed": "Det gick inte att kopiera."
+    "copyFailed": "Det gick inte att kopiera.",
+    "howToPay": "Betala {amount} {ways}, och skriv referensen som meddelande.",
+    "ways": {
+      "swish": "med Swish",
+      "bankgiro": "till bankgirot",
+      "bankAccount": "till bankkontot"
+    },
+    "noPayeeTitle": "Betalningsuppgifter saknas",
+    "noPayee": "Föreningen har inte lagt in vart avgiften ska betalas än. Kontakta kassören och ange referensen {reference}."
   },
   "Treasurer": {
     "title": "Betalningar",
@@ -590,7 +598,9 @@
     "back": "Tillbaka till medlemmarna",
     "granted": "Medlemskapet har beviljats.",
     "recorded": "Betalningen har registrerats.",
-    "fees": "Avgifter"
+    "fees": "Avgifter",
+    "noPayeeTitle": "Inga betalningsuppgifter är inlagda",
+    "noPayee": "Varken Swish-nummer, bankgiro eller bankkonto är inlagt, så mottagaren får inget sätt att betala. Be en administratör fylla i dem under Inställningar först."
   },
   "Renewals": {
     "title": "Förnyelsepåminnelser",
@@ -664,16 +674,18 @@
     "swish": "Swish-nummer",
     "bank": "Bankkonto för direktöverföring (kan lämnas tomt)",
     "payee": "Mottagarens namn",
-    "days": "Påminn betalare om öppna begäranden efter (dagar)",
+    "days": "Påminn om betalning efter (dagar)",
     "recipients": "Får mejl om betalningar och nya registreringar",
     "recipientsHint": "En adress på varje rad",
     "save": "Spara",
     "saved": "Sparat.",
     "bankgiro": "Bankgiro (betala med referensen som meddelande)",
-    "accounts": "Konton som följer betalning",
-    "accountsHint": "Från betalningsfristen stängs konton utan medlemskap som räknas för året; de behåller sina roller och öppnas igen vid betalning. De varnas med e-post några dagar innan.",
+    "accounts": "Stängning av obetalda konton",
+    "accountsHint": "Den som inte är medlem för året när betalningsfristen har passerat får sitt konto stängt. Kontot behåller sina roller och öppnas igen när avgiften är betald. En påminnelse skickas med e-post några dagar innan.",
     "deadline": "Betalningsfrist (MM-DD)",
-    "warningDays": "Varna dagar innan"
+    "warningDays": "Påminn dagar innan fristen",
+    "noPayeeTitle": "Medlemmar har ingenstans att betala",
+    "noPayee": "Varken Swish-nummer, bankgiro eller bankkonto är inlagt. Betalningssidor och betalningsmejl visar då bara belopp och referens. Fyll i minst ett av dem."
   },
   "Maintenance": {
     "title": "Underhåll",
@@ -696,8 +708,8 @@
         "description": "Tar bort ansökningar som avgjordes för mer än 12 månader sedan."
       },
       "ACCOUNTS_FOLLOW_PAYMENT": {
-        "title": "Konton som följer betalning",
-        "description": "Ger väntande nya konton deras åtkomst, varnar konton som inte är betalda före betalningsfristen, stänger dem från den och öppnar dem igen vid betalning."
+        "title": "Stängning av obetalda konton",
+        "description": "Ger nya konton som väntar sin åtkomst, påminner den som inte har betalat när betalningsfristen närmar sig, stänger kontot när fristen har passerat och öppnar det igen vid betalning."
       },
       "EXPIRED_PERSONAL_LINKS": {
         "title": "Utgångna personliga länkar",

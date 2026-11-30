@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { TriangleAlert } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@bloomper/fgv-web-ui/ui/alert";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { RecordWithoutRequestForm, SendLinkForm, WaiverForm } from "@/components/members/member-forms.client";
-import { getFeeLevels } from "@/lib/membership/membership.server";
+import { getFeeLevels, getPayee } from "@/lib/membership/membership.server";
+import { hasPayee } from "@/lib/membership/payee";
 import { getMemberDetail } from "@/lib/members/members.server";
 import { formatAmount, formatInstant } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
@@ -19,7 +22,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     const t = await getTranslations("Member");
     const tm = await getTranslations("Members");
     const locale = await getLocale();
-    const [detail, fees] = await Promise.all([getMemberDetail(id), getFeeLevels()]);
+    const [detail, fees, payee] = await Promise.all([getMemberDetail(id), getFeeLevels(), getPayee()]);
 
     if (!detail) {
       notFound();
@@ -128,6 +131,14 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">{t("sendLink")}</h2>
           <p className="text-muted-foreground text-sm">{t("sendLinkIntro")}</p>
+          {/* An empty result means the query failed, not that nothing is set up: only warn on an answer */}
+          {payee && !hasPayee(payee) && (
+            <Alert variant="destructive">
+              <TriangleAlert />
+              <AlertTitle>{t("noPayeeTitle")}</AlertTitle>
+              <AlertDescription>{t("noPayee")}</AlertDescription>
+            </Alert>
+          )}
           <SendLinkForm
             spexareId={id}
             options={options}

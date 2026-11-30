@@ -27,6 +27,13 @@ const FeeLevelsQuery = graphql(`
     }
 `);
 
+/** Where members pay, to warn the board before it asks someone to pay when nothing is set up. */
+const PayeeQuery = graphql(`
+    query Payee {
+        payee { swishNumber bankgiro bankAccount }
+    }
+`);
+
 /** With the Swish link and the QR code, which the server only makes when asked. */
 const PaymentRequestQuery = graphql(`
     query PaymentRequest($id: ID!) {
@@ -56,6 +63,10 @@ export async function getMyApplication() {
 
 export async function getFeeLevels() {
   return (await runQuery(FeeLevelsQuery, {}))?.feeLevels ?? [];
+}
+
+export async function getPayee() {
+  return (await runQuery(PayeeQuery, {}))?.payee ?? null;
 }
 
 export async function getPaymentRequest(id: string) {

@@ -26,7 +26,7 @@ test("an administrator lists the fees, adds one, and changes the settings", asyn
 
   await page.goto("/admin/settings");
   await page.getByLabel(/^Bankgiro/).fill("555-5555");
-  await page.getByLabel(/Påminn betalare/).fill("7");
+  await page.getByLabel(/Påminn om betalning efter/).fill("7");
   await page.getByRole("button", { name: "Spara" }).click();
   await expect(page.getByText("Sparat.")).toBeVisible();
 });

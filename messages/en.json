@@ -188,7 +188,7 @@
     "approveHelp": "Link the account to a spexare and decide about a membership. The access comes from the membership: at once when it is granted or paid already, otherwise when the payment is recorded.",
     "approvedWaiting": "The account is approved and waits for payment. It gets the default access of its membership kind as soon as the membership counts.",
     "payment": "Payment",
-    "paymentHelp": "Accounts without a membership that counts for the year are closed from the payment deadline. An exempt account is never closed.",
+    "paymentHelp": "Anyone who is not a member for the year once the payment deadline has passed has their account closed. An exempt account is never closed.",
     "unpaidHelp": "The account is closed because the membership fee is not paid. It opens again by itself when it is paid. If you activate it by hand it is exempt for the rest of the year.",
     "exemptUntil": "Exempt until {until}",
     "exemptForGood": "Exempt until further notice",
@@ -318,7 +318,15 @@
     "qrHint": "Scan with the Swish app. The number, amount and reference are filled in.",
     "copy": "Copy {label}",
     "copied": "{label} copied.",
-    "copyFailed": "Could not copy."
+    "copyFailed": "Could not copy.",
+    "howToPay": "Pay {amount} {ways}, with the reference as the message.",
+    "ways": {
+      "swish": "with Swish",
+      "bankgiro": "to the bankgiro",
+      "bankAccount": "to the bank account"
+    },
+    "noPayeeTitle": "Payment details missing",
+    "noPayee": "The association has not set up where to pay the fee yet. Contact the treasurer and give the reference {reference}."
   },
   "Treasurer": {
     "title": "Payments",
@@ -590,7 +598,9 @@
     "back": "Back to the members",
     "granted": "The membership has been granted.",
     "recorded": "The payment has been recorded.",
-    "fees": "Fees"
+    "fees": "Fees",
+    "noPayeeTitle": "No payment details are set up",
+    "noPayee": "No Swish number, bankgiro or bank account is set up, so the recipient gets no way to pay. Ask an administrator to fill them in under Settings first."
   },
   "Renewals": {
     "title": "Renewal reminders",
@@ -664,16 +674,18 @@
     "swish": "Swish number",
     "bank": "Bank account for direct transfers (may be left empty)",
     "payee": "Payee's name",
-    "days": "Remind payers of open requests after (days)",
+    "days": "Remind about payment after (days)",
     "recipients": "Emailed about payments and new registrations",
     "recipientsHint": "One address on each line",
     "save": "Save",
     "saved": "Saved.",
     "bankgiro": "Bankgiro (pay with the reference as the message)",
-    "accounts": "Accounts that follow payment",
-    "accountsHint": "From the payment deadline, accounts without a membership that counts for the year are closed; they keep their roles and open again when paid. They are warned by email some days before.",
+    "accounts": "Closing unpaid accounts",
+    "accountsHint": "Anyone who is not a member for the year once the payment deadline has passed has their account closed. The account keeps its roles and opens again once the fee is paid. A reminder is emailed a few days before.",
     "deadline": "Payment deadline (MM-DD)",
-    "warningDays": "Warn days before"
+    "warningDays": "Remind days before the deadline",
+    "noPayeeTitle": "Members have nowhere to pay",
+    "noPayee": "No Swish number, bankgiro or bank account is set up. Payment pages and payment emails then show only the amount and the reference. Fill in at least one of them."
   },
   "Maintenance": {
     "title": "Maintenance",
@@ -696,8 +708,8 @@
         "description": "Removes applications decided more than 12 months ago."
       },
       "ACCOUNTS_FOLLOW_PAYMENT": {
-        "title": "Accounts that follow payment",
-        "description": "Gives waiting new accounts their access, warns accounts that are not paid for before the payment deadline, disables them from it and enables them again when paid."
+        "title": "Closing unpaid accounts",
+        "description": "Gives waiting new accounts their access, reminds those who have not paid as the payment deadline nears, closes the account once it has passed and opens it again when paid."
       },
       "EXPIRED_PERSONAL_LINKS": {
         "title": "Expired personal links",

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { Check, Copy, Smartphone } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Check, Copy, Smartphone, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@bloomper/fgv-web-ui/ui/alert";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { formatAmount } from "@/utils/format";
 
@@ -47,7 +48,7 @@ function CopyRow({ label, value, shown, mono }: { label: string; value: string; 
 /**
  * How to pay a request: Swish's QR code for paying from another device, a button that opens Swish on a phone, and the
  * number, amount and reference to copy, with the bankgiro and the bank account for a transfer. Used for a member's own
- * request and behind a personal link.
+ * request and behind a personal link. When no way to pay is set up, it says so instead.
  */
 export function PaymentDetails({
   amount,
@@ -67,6 +68,23 @@ export function PaymentDetails({
   qr?: string | null;
 }) {
   const t = useTranslations("Pay");
+  const locale = useLocale();
+  const ways = [
+    swishNumber?.trim() ? t("ways.swish") : null,
+    bankgiro?.trim() ? t("ways.bankgiro") : null,
+    bankAccount?.trim() ? t("ways.bankAccount") : null,
+  ].filter((way): way is string => way !== null);
+
+  if (ways.length === 0) {
+    // Nothing to pay to is set up (Admin → Settings): say so rather than show an amount with nowhere to send it
+    return (
+      <Alert variant="destructive">
+        <TriangleAlert />
+        <AlertTitle>{t("noPayeeTitle")}</AlertTitle>
+        <AlertDescription>{t("noPayee", { reference })}</AlertDescription>
+      </Alert>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6 md:flex-row md:items-start">
@@ -84,6 +102,12 @@ export function PaymentDetails({
         </figure>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <p>
+          {t("howToPay", {
+            amount: formatAmount(amount) ?? String(amount),
+            ways: new Intl.ListFormat(locale, { type: "disjunction" }).format(ways),
+          })}
+        </p>
         {swishLink && (
           <Button
             className="md:hidden"

@@ -48,6 +48,7 @@ type Documents = {
     "\n    query MyMembership {\n        myMembership {\n            linked\n            memberships { id type year lifetime status }\n            requests { ...PaymentRequestFields }\n        }\n    }\n": typeof types.MyMembershipDocument,
     "\n    query MyApplication {\n        myApplication { id status decisionMessage }\n    }\n": typeof types.MyApplicationDocument,
     "\n    query FeeLevels {\n        feeLevels { ...FeeLevelFields }\n    }\n": typeof types.FeeLevelsDocument,
+    "\n    query Payee {\n        payee { swishNumber bankgiro bankAccount }\n    }\n": typeof types.PayeeDocument,
     "\n    query PaymentRequest($id: ID!) {\n        paymentRequest(id: $id) { ...PaymentRequestFields swishLink qr }\n    }\n": typeof types.PaymentRequestDocument,
     "\n    mutation ApplyForMembership($name: String!, $text: String!) { applyForMembership(name: $name, text: $text) { id } }\n": typeof types.ApplyForMembershipDocument,
     "\n    mutation RequestPayment($feeLevelIds: [ID!]!, $familyNote: String) { requestPayment(feeLevelIds: $feeLevelIds, familyNote: $familyNote) { id } }\n": typeof types.RequestPaymentDocument,
@@ -110,6 +111,7 @@ const documents: Documents = {
     "\n    query MyMembership {\n        myMembership {\n            linked\n            memberships { id type year lifetime status }\n            requests { ...PaymentRequestFields }\n        }\n    }\n": types.MyMembershipDocument,
     "\n    query MyApplication {\n        myApplication { id status decisionMessage }\n    }\n": types.MyApplicationDocument,
     "\n    query FeeLevels {\n        feeLevels { ...FeeLevelFields }\n    }\n": types.FeeLevelsDocument,
+    "\n    query Payee {\n        payee { swishNumber bankgiro bankAccount }\n    }\n": types.PayeeDocument,
     "\n    query PaymentRequest($id: ID!) {\n        paymentRequest(id: $id) { ...PaymentRequestFields swishLink qr }\n    }\n": types.PaymentRequestDocument,
     "\n    mutation ApplyForMembership($name: String!, $text: String!) { applyForMembership(name: $name, text: $text) { id } }\n": types.ApplyForMembershipDocument,
     "\n    mutation RequestPayment($feeLevelIds: [ID!]!, $familyNote: String) { requestPayment(feeLevelIds: $feeLevelIds, familyNote: $familyNote) { id } }\n": types.RequestPaymentDocument,
@@ -288,6 +290,10 @@ export function graphql(source: "\n    query MyApplication {\n        myApplicat
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    query FeeLevels {\n        feeLevels { ...FeeLevelFields }\n    }\n"): (typeof documents)["\n    query FeeLevels {\n        feeLevels { ...FeeLevelFields }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query Payee {\n        payee { swishNumber bankgiro bankAccount }\n    }\n"): (typeof documents)["\n    query Payee {\n        payee { swishNumber bankgiro bankAccount }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

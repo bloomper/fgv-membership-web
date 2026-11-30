@@ -6,6 +6,7 @@ import { PaymentDetails } from "@/components/payment/payment-details.client";
 import { OptOutButton } from "@/components/payment/opt-out-button.client";
 import { ReportPaidForm } from "@/components/payment/report-paid-form.client";
 import { apiFetchPublic } from "@/lib/api.server";
+import { hasPayee } from "@/lib/membership/payee";
 import { optOutByLinkAction, reportPaidByLinkAction } from "@/app/(public)/pay/[token]/actions.server";
 
 type PersonalPage = {
@@ -65,7 +66,7 @@ export default async function PersonalLinkPage({ params }: { params: Promise<{ t
             swishLink={page.swishLink}
             qr={page.qr}
           />
-          {page.status === "REPORTED" ? (
+          {!hasPayee(page) ? null : page.status === "REPORTED" ? (
             <p
               role="status"
               className="font-semibold"
