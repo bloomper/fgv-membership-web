@@ -52,6 +52,7 @@ export default async function PayPage() {
             years={offer.years.map(({ year, fees: forYear }) => ({ year, fees: forYear.map(choice) }))}
             lifetime={offer.lifetime ? choice(offer.lifetime) : null}
             thisYear={thisYear}
+            lifetimeStart={offer.lifetimeStart}
           />
         )}
       </Page>

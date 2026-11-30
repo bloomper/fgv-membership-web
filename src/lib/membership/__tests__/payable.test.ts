@@ -56,6 +56,28 @@ describe("payable", () => {
     expect(offer.lifetimeMember).toBe(true);
   });
 
+  it("starts a life membership this year when nothing is paid for it", () => {
+    expect(payable(fees, [], 2026).lifetimeStart).toBe(2026);
+  });
+
+  it("offers a life membership to someone who paid this year, starting after the years already paid", () => {
+    const offer = payable(
+      fees,
+      [
+        { year: 2026, lifetime: false, status: "PAID" },
+        { year: 2027, lifetime: false, status: "WAIVED" },
+      ],
+      2026
+    );
+
+    expect(offer.lifetime?.id).toBe("life");
+    expect(offer.lifetimeStart).toBe(2028);
+  });
+
+  it("does not move a life membership past a year that is only waiting for payment", () => {
+    expect(payable(fees, [{ year: 2026, lifetime: false, status: "PENDING" }], 2026).lifetimeStart).toBe(2026);
+  });
+
   it("does not offer a life fee that starts in a later year", () => {
     expect(payable([fee("life28", 2028, "LIFETIME")], [], 2026).lifetime).toBeNull();
   });

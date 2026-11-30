@@ -70,10 +70,13 @@ export function PayForm({
   years,
   lifetime,
   thisYear,
+  lifetimeStart = thisYear,
 }: {
   years: { year: number; fees: FeeChoice[] }[];
   lifetime: FeeChoice | null;
   thisYear: number;
+  /** The first year a life membership would count for: later than this year when this year is paid already. */
+  lifetimeStart?: number;
 }) {
   const t = useTranslations("Pay");
   const id = useId();
@@ -89,7 +92,7 @@ export function PayForm({
   const picked = options.find((option) => option.id === chosen) ?? null;
   const hint = (kind: string) =>
     (KIND_HINTS as readonly string[]).includes(kind)
-      ? t(`kindHints.${kind as (typeof KIND_HINTS)[number]}`, { year: thisYear })
+      ? t(`kindHints.${kind as (typeof KIND_HINTS)[number]}`, { year: kind === "LIFETIME" ? lifetimeStart : thisYear })
       : undefined;
 
   return (
