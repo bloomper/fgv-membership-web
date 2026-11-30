@@ -8,7 +8,7 @@ test("my membership lists the memberships and offers to pay", async ({ page }) =
   await expect(page.getByRole("heading", { name: "Mitt medlemskap" })).toBeVisible();
   await expect(page.getByText(String(YEAR - 1), { exact: true })).toBeVisible();
   await expect(page.getByText("Betalt", { exact: true })).toBeVisible();
-  await expect(page.getByText(`Du är inte medlem ${YEAR} än`)).toBeVisible();
+  await expect(page.getByText(`Du är inte medlem för år ${YEAR} än`)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Dina applikationer" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Betala medlemsavgift" })).toBeVisible();
 });

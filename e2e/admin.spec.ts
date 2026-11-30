@@ -73,7 +73,7 @@ test("an administrator finds a user and sees their access", async ({ page }) => 
   await page.getByRole("link", { name: "Greta Test" }).click();
 
   await expect(page.getByRole("heading", { name: "Greta Test" })).toBeVisible();
-  await expect(page.getByText("Tillgång till applikationer")).toBeVisible();
+  await expect(page.getByText("Åtkomst till applikationer")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Roll" })).toHaveValue("ADMIN");
   await expect(page.getByRole("option", { name: "Administratör" })).toBeAttached();
 });
