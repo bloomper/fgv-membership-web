@@ -84,6 +84,8 @@ function reset() {
       payeeName: "FGV",
       reminderDays: 3,
       recipients: ["admin@example.org"],
+      paymentDeadline: "--03-31",
+      warningDays: 14,
     },
     saved: [],
   };
@@ -527,6 +529,7 @@ const server = createServer((req, res) => {
         paid: 0,
         status: "OPEN",
         years: [2026],
+        lifetimeFrom: null,
         swishNumber: "123 456 78 90",
         bankgiro: "123-4567",
         bankAccount: null,

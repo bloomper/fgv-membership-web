@@ -9,7 +9,7 @@ test("an administrator lists the fees, adds one, and changes the settings", asyn
   await page.getByRole("button", { name: "Lägg till avgift" }).click();
   const add = page.getByRole("dialog");
 
-  await add.getByLabel("Sort").selectOption("SUPPORT");
+  await add.getByLabel("Typ").selectOption("SUPPORT");
   await add.getByRole("combobox", { name: "År" }).click();
   await page.getByRole("option", { name: "2027" }).click();
   await add.getByLabel("Namn (svenska)").fill("Stödmedlem");
@@ -63,7 +63,7 @@ test("the board's list of members shows the counts", async ({ page }) => {
 test("the members can be searched and filtered on the page", async ({ page }) => {
   await page.goto("/board/members?year=2026");
   await page.getByRole("searchbox", { name: /Sök namn/ }).fill("Nobody");
-  await expect(page.getByText("Ingen data hittades")).toBeVisible();
+  await expect(page.getByText("Inga träffar")).toBeVisible();
   await page.getByRole("button", { name: "Återställ", exact: true }).click();
   await expect(page.getByRole("link", { name: "Greta Test" }).first()).toBeVisible();
 });
@@ -95,7 +95,7 @@ test("a renewal reminder's subject and greeting can be changed before it is sent
 
   await page.goto(`/board/renewals?year=${year}`);
   await expect(page.getByText("Sven Utan Post")).toBeVisible();
-  await expect(page.getByText("saknar e-post", { exact: true })).toBeVisible();
+  await expect(page.getByText("saknar e-postadress", { exact: true })).toBeVisible();
   // The form takes over the fields once the page is hydrated
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Ämne").fill("Dags igen!");
