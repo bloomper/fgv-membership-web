@@ -7,7 +7,7 @@ export const MEMBER_HOWS = ["SWISH", "BANK_TRANSFER", "CASH", "ONLINE", "WAIVED"
 /** How a treasurer or the board records that money arrived; the others are made by the system. */
 export const RECORDED_HOWS = ["SWISH", "BANK_TRANSFER", "CASH"] as const;
 
-const year = z.number().int().min(1948, "yearInvalid").max(2200, "yearInvalid");
+const year = z.number("yearInvalid").int("yearInvalid").min(1948, "yearInvalid").max(2200, "yearInvalid");
 
 export const waiverSchema = z.object({
   year,
@@ -25,7 +25,7 @@ export type FeesValues = z.infer<typeof feesSchema>;
 
 export const recordWithoutRequestSchema = feesSchema.extend({
   paidOn: isoDate,
-  amount: z.number().int().min(1, "amountInvalid"),
+  amount: z.number("amountInvalid").int("amountInvalid").min(1, "amountInvalid"),
   how: z.enum(RECORDED_HOWS),
   note: z.string().trim().max(MAX_NOTE, "tooLong"),
 });

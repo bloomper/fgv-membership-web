@@ -6,14 +6,14 @@ export const settingsSchema = z.object({
   bankgiro: z.string().trim().max(50, "tooLong"),
   bankAccount: z.string().trim().max(100, "tooLong"),
   payeeName: z.string().trim().max(100, "tooLong"),
-  reminderDays: z.number().int().min(1, "daysInvalid").max(60, "daysInvalid"),
+  reminderDays: z.number("daysInvalid").int("daysInvalid").min(1, "daysInvalid").max(60, "daysInvalid"),
   recipients: z.string().trim().max(2000, "tooLong"),
   // MM-dd; empty falls back to 03-31 (spec 5.14)
   paymentDeadline: z
     .string()
     .trim()
     .regex(/^(\d{2}-\d{2})?$/, "deadlineInvalid"),
-  warningDays: z.number().int().min(1, "warningDaysInvalid").max(90, "warningDaysInvalid"),
+  warningDays: z.number("warningDaysInvalid").int("warningDaysInvalid").min(1, "warningDaysInvalid").max(90, "warningDaysInvalid"),
 });
 
 export type SettingsValues = z.infer<typeof settingsSchema>;
