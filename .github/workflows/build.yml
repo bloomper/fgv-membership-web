@@ -48,8 +48,6 @@ jobs:
           KEYCLOAK_CLIENT_SECRET: dummy
           KEYCLOAK_ISSUER: https://keycloak.example/realms/fgv
           API_GRAPHQL_ENDPOINT: https://api.example/api/graphql
-          API_REGISTRATION_ENDPOINT: https://api.example/api/registration
-          API_PERSONAL_ENDPOINT: https://api.example/api/personal
           TURNSTILE_SITE_KEY: dummy
           BETTER_AUTH_URL: https://app.example
       - name: Publish test results
