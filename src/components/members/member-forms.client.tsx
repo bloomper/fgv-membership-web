@@ -12,6 +12,7 @@ import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
 import { Checklist, type ChecklistOption } from "@/components/checklist.client";
 import { FormError } from "@/components/form-error";
+import { YearSelect, yearRange } from "@/components/year-select.client";
 import { grantWaiverAction, recordWithoutRequestAction, sendLinkAction } from "@/app/(app)/board/actions.server";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
@@ -48,11 +49,17 @@ export function WaiverForm({ spexareId, year }: { spexareId: string; year: numbe
     >
       <div className="space-y-2">
         <Label htmlFor={`${id}-year`}>{t("year")}</Label>
-        <Input
-          id={`${id}-year`}
-          className="w-24"
-          type="number"
-          {...form.register("year", { valueAsNumber: true })}
+        <Controller
+          control={form.control}
+          name="year"
+          render={({ field }) => (
+            <YearSelect
+              id={`${id}-year`}
+              value={field.value}
+              onChange={(next) => next !== null && field.onChange(next)}
+              years={yearRange(year - 3, year + 1)}
+            />
+          )}
         />
         <FormError message={errors.year?.message} />
       </div>

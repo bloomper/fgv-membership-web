@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { TriangleAlert } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@bloomper/fgv-web-ui/ui/alert";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { RecordWithoutRequestForm, SendLinkForm, WaiverForm } from "@/components/members/member-forms.client";
-import { getFeeLevels } from "@/lib/membership/membership.server";
+import { getFeeLevels, getPayee } from "@/lib/membership/membership.server";
+import { hasPayee } from "@/lib/membership/payee";
 import { getMemberDetail } from "@/lib/members/members.server";
 import { formatAmount, formatInstant } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
@@ -19,17 +22,20 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     const t = await getTranslations("Member");
     const tm = await getTranslations("Members");
     const locale = await getLocale();
-    const [detail, fees] = await Promise.all([getMemberDetail(id), getFeeLevels()]);
+    const [detail, fees, payee] = await Promise.all([getMemberDetail(id), getFeeLevels(), getPayee()]);
 
     if (!detail) {
       notFound();
     }
 
     const spexregister = process.env.SPEXREGISTER_WEB_URL?.trim().replace(/\/+$/, "");
-    const options = fees.map((fee) => ({
-      id: fee.id,
-      label: `${locale === "sv" ? fee.nameSv : fee.nameEn}${fee.lifetime ? ` (${t("forLife")})` : ` ${fee.year}`}: ${formatAmount(fee.amount)}`,
-    }));
+    const options = fees.map((fee) => {
+      const name = locale === "sv" ? fee.nameSv : fee.nameEn;
+      // Most fee names say their year already
+      const suffix = fee.lifetime ? ` (${t("forLife")})` : name.includes(String(fee.year)) ? "" : ` ${fee.year}`;
+
+      return { id: fee.id, label: `${name}${suffix}: ${formatAmount(fee.amount)}` };
+    });
     const today = new Date().toISOString().slice(0, 10);
 
     return (
@@ -63,7 +69,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {detail.memberships.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("none")}</p>
           ) : (
-            <ul className="space-y-1">
+            <ul className="space-y-1 text-sm">
               {detail.memberships.map((m) => (
                 <li
                   key={m.id}
@@ -73,8 +79,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                   <Badge variant={m.status === "PAID" || m.status === "WAIVED" ? "default" : "secondary"}>
                     {tm(`statuses.${m.status}`)}
                   </Badge>
-                  {m.how && <span className="text-muted-foreground text-sm">{tm(`hows.${m.how}`)}</span>}
-                  {m.note && <span className="text-muted-foreground text-sm">({m.note})</span>}
+                  {m.how && <span className="text-muted-foreground">{tm(`hows.${m.how}`)}</span>}
+                  {m.note && <span className="text-muted-foreground">({m.note})</span>}
                 </li>
               ))}
             </ul>
@@ -86,7 +92,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {detail.requests.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("none")}</p>
           ) : (
-            <ul className="space-y-1">
+            <ul className="space-y-1 text-sm">
               {detail.requests.map((r) => (
                 <li key={r.id}>
                   <span className="font-mono">{r.reference}</span> – {formatAmount(r.amount)} (
@@ -103,7 +109,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {detail.emails.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("none")}</p>
           ) : (
-            <ul className="space-y-1">
+            <ul className="space-y-1 text-sm">
               {detail.emails.map((e) => (
                 <li key={e.sentAt}>
                   {formatInstant(e.sentAt)} – {t(`emailKinds.${e.kind}`)}
@@ -115,7 +121,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">{t("waiver")}</h2>
-          <p className="text-muted-foreground max-w-prose text-sm">{t("waiverIntro")}</p>
+          <p className="text-muted-foreground text-sm">{t("waiverIntro")}</p>
           <WaiverForm
             spexareId={id}
             year={new Date().getFullYear()}
@@ -124,7 +130,15 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">{t("sendLink")}</h2>
-          <p className="text-muted-foreground max-w-prose text-sm">{t("sendLinkIntro")}</p>
+          <p className="text-muted-foreground text-sm">{t("sendLinkIntro")}</p>
+          {/* An empty result means the query failed, not that nothing is set up: only warn on an answer */}
+          {payee && !hasPayee(payee) && (
+            <Alert variant="destructive">
+              <TriangleAlert />
+              <AlertTitle>{t("noPayeeTitle")}</AlertTitle>
+              <AlertDescription>{t("noPayee")}</AlertDescription>
+            </Alert>
+          )}
           <SendLinkForm
             spexareId={id}
             options={options}
@@ -134,7 +148,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         {roles.includes("TREASURER") && (
           <section className="space-y-2">
             <h2 className="text-lg font-semibold">{t("record")}</h2>
-            <p className="text-muted-foreground max-w-prose text-sm">{t("recordIntro")}</p>
+            <p className="text-muted-foreground text-sm">{t("recordIntro")}</p>
             <RecordWithoutRequestForm
               spexareId={id}
               options={options}

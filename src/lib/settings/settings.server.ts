@@ -7,7 +7,7 @@ import { runMutation, runQuery } from "@/lib/graphql.server";
 // Where members pay, who is told, and when payers are reminded (admin.graphqls).
 
 const SettingsQuery = graphql(`
-    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients } }
+    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients paymentDeadline warningDays } }
 `);
 
 const SaveSettingsMutation = graphql(`

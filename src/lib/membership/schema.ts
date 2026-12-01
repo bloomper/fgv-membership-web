@@ -12,9 +12,9 @@ export const applySchema = z.object({
 
 export type ApplyValues = z.infer<typeof applySchema>;
 
-/** The fees ticked: one for each year, or the life fee. */
+/** The fee chosen: one kind of membership for one year, or the life fee. */
 export const payRequestSchema = z.object({
-  feeLevelIds: z.array(z.string().min(1)).min(1, "feeRequired"),
+  feeLevelIds: z.array(z.string().min(1)).min(1, "membershipRequired"),
   familyNote: z.string().trim().max(MAX_FAMILY_NOTE, "tooLong"),
 });
 

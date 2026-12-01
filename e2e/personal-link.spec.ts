@@ -8,14 +8,15 @@ test("a personal link opens the payment request without logging in", async ({ br
 
   await page.goto(`/pay/${TOKEN}`);
 
+  await expect(page.getByRole("heading", { name: "Betala medlemsavgiften för 2026" })).toBeVisible();
   await expect(page.getByText("FGV26ABCD")).toBeVisible();
-  await expect(page.getByText(/200\s*kr/)).toBeVisible();
+  await expect(page.getByText(/^Betala 200\s*kr med Swish eller till bankgirot och skriv referensen som meddelande\.$/)).toBeVisible();
   await expect(page.getByText("123-4567")).toBeVisible();
 
   await page.getByRole("button", { name: "Jag har betalat" }).click();
-  await expect(page.getByText(/Tack! Vi bekräftar/)).toBeVisible();
+  await expect(page.getByText(/Tack! Du får ett mejl/)).toBeVisible();
   await page.getByRole("button", { name: "Påminn mig inte igen" }).click();
-  await expect(page.getByText("Du kommer inte att påminnas igen.")).toBeVisible();
+  await expect(page.getByText("Du får inga fler påminnelser.")).toBeVisible();
 
   const calls = await mock.calls();
 

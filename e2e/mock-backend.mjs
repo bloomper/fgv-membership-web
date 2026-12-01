@@ -10,6 +10,8 @@ const ISSUER = `http://localhost:${PORT}/realms/e2e`;
 const KID = "e2e-key";
 const CLIENT_ID = "e2e";
 const TOKEN_TTL = 3600;
+// The fees are for this year, since only this year and later can be paid for
+const YEAR = new Date().getFullYear();
 const USER = {
   sub: "user-1",
   name: "Greta Test",
@@ -31,11 +33,11 @@ function reset() {
   calls = [];
   state = {
     linked: true,
-    memberships: [{ id: "m-2025", type: "FGV", year: 2025, lifetime: false, status: "PAID" }],
+    memberships: [{ id: "m-last", type: "FGV", year: YEAR - 1, lifetime: false, status: "PAID" }],
     fees: [
       {
         id: "fee-std",
-        year: 2026,
+        year: YEAR,
         kind: "STANDARD",
         lifetime: false,
         nameSv: "Ordinarie",
@@ -45,7 +47,7 @@ function reset() {
       },
       {
         id: "fee-fam",
-        year: 2026,
+        year: YEAR,
         kind: "FAMILY",
         lifetime: false,
         nameSv: "Familj",
@@ -55,7 +57,7 @@ function reset() {
       },
       {
         id: "fee-sup",
-        year: 2026,
+        year: YEAR,
         kind: "SUPPORT",
         lifetime: false,
         nameSv: "Stöd",
@@ -82,6 +84,8 @@ function reset() {
       payeeName: "FGV",
       reminderDays: 3,
       recipients: ["admin@example.org"],
+      paymentDeadline: "--03-31",
+      warningDays: 14,
     },
     saved: [],
   };
@@ -133,6 +137,9 @@ function handleGraphql(raw, res, authorization) {
       requests: state.requests.map((r) => request(r.id)),
     };
   }
+  if (query.includes("query Payee")) {
+    data.payee = payee();
+  }
   if (query.includes("myApplication")) {
     data.myApplication = null;
   }
@@ -150,7 +157,7 @@ function handleGraphql(raw, res, authorization) {
       family: fees.some((fee) => fee.kind === "FAMILY"),
       memberships: fees.map((fee) => ({
         id: `m-${fee.id}`,
-        year: fee.year ?? 2026,
+        year: fee.year ?? YEAR,
         lifetime: fee.lifetime,
         status: "PENDING",
         spexareId: "sp-1",
@@ -234,23 +241,26 @@ function handleGraphql(raw, res, authorization) {
     ];
   }
   if (query.includes("members(")) {
-    data.members = [
-      {
-        membershipId: "m1",
-        spexareId: "sp-1",
-        name: "Greta Test",
-        type: "FGV",
-        year: 2026,
-        lifetime: false,
-        status: "PAID",
-        how: "SWISH",
-        note: null,
-        optedOut: false,
-        wasMemberLastYear: true,
-        family: false,
-        support: false,
-      },
-    ];
+    // Only the members who count; the other statuses are asked for one at a time and have nobody
+    data.members = variables.status
+      ? []
+      : [
+          {
+            membershipId: "m1",
+            spexareId: "sp-1",
+            name: "Greta Test",
+            type: "FGV",
+            year: 2026,
+            lifetime: false,
+            status: "PAID",
+            how: "SWISH",
+            note: null,
+            optedOut: false,
+            wasMemberLastYear: true,
+            family: false,
+            support: false,
+          },
+        ];
   }
   if (query.includes("bankFormats")) {
     data.bankFormats = [
@@ -282,10 +292,33 @@ function handleGraphql(raw, res, authorization) {
       {
         name: "PAYMENT_REMINDERS",
         description: "Remind payers of open requests",
+        schedule: "0 10 * * * *",
         lastRun: "2026-11-25T03:50:00Z",
         lastResult: "0 handled",
+        lastSucceeded: true,
+        handled: 0,
       },
     ];
+  }
+  if (query.includes("renewalPreview")) {
+    data.renewalPreview = {
+      year: variables.year,
+      count: 2,
+      subject: "Förnya ditt medlemskap i FGV",
+      message: "Hej!\n\nDags att förnya medlemskapet.",
+      details: "Belopp: 200 kr\nReferens: FGV27····",
+      recipients: [
+        { spexareId: "sp-1", name: "Greta Test", hasEmail: true },
+        { spexareId: "sp-2", name: "Sven Utan Post", hasEmail: false },
+      ],
+    };
+  }
+  if (query.includes("sendRenewals(")) {
+    data.sendRenewals = { sent: 1, skipped: 1 };
+  }
+  if (query.includes("auditActions")) {
+    data.auditActions = ["ACCESS_ACCESS", "JOB_RUN"];
+    data.auditActors = [{ id: "user-1", name: "Greta Test" }];
   }
   if (query.includes("auditLog")) {
     data.auditLog = [
@@ -496,6 +529,7 @@ const server = createServer((req, res) => {
         paid: 0,
         status: "OPEN",
         years: [2026],
+        lifetimeFrom: null,
         swishNumber: "123 456 78 90",
         bankgiro: "123-4567",
         bankAccount: null,

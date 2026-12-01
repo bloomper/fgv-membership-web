@@ -67,6 +67,34 @@ export function SettingsForm({ settings }: { settings: SettingsValues }) {
         />
         <FormError message={errors.recipients?.message} />
       </div>
+      <fieldset className="space-y-4">
+        <legend className="font-semibold">{t("accounts")}</legend>
+        <p className="text-muted-foreground text-sm">{t("accountsHint")}</p>
+        <div className="flex flex-wrap gap-4">
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-deadline`}>{t("deadline")}</Label>
+            <Input
+              id={`${id}-deadline`}
+              className="w-28"
+              placeholder="03-31"
+              {...form.register("paymentDeadline")}
+            />
+            <FormError message={errors.paymentDeadline?.message} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-warning`}>{t("warningDays")}</Label>
+            <Input
+              id={`${id}-warning`}
+              className="w-24"
+              type="number"
+              min={1}
+              max={90}
+              {...form.register("warningDays", { valueAsNumber: true })}
+            />
+            <FormError message={errors.warningDays?.message} />
+          </div>
+        </div>
+      </fieldset>
       <Button
         type="submit"
         disabled={pending}

@@ -11,11 +11,23 @@ import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native
 import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
 import { ConfirmButton } from "@bloomper/fgv-web-ui/shell/confirm-button";
 import { FormError } from "@/components/form-error";
-import { rejectUserAction, setAccessAction, userAction } from "@/app/(app)/admin/users/actions.server";
+import {
+  rejectUserAction,
+  removeExemptAction,
+  setAccessAction,
+  setExemptAction,
+  userAction,
+} from "@/app/(app)/admin/users/actions.server";
+import { DateInput } from "@/components/date-input.client";
+import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { roleLabel } from "@/utils/roles";
 import {
   type AccessValues,
   accessSchema,
+  type ExemptValues,
+  exemptSchema,
+  MAX_NOTE,
   MAX_REJECT_MESSAGE,
   type RejectValues,
   rejectSchema,
@@ -35,6 +47,7 @@ export function AccessForm({
   highest: string | null;
 }) {
   const t = useTranslations("Users");
+  const tr = useTranslations("Roles");
   const id = useId();
   const feedback = useActionFeedback();
   const [pending, startTransition] = useTransition();
@@ -62,7 +75,7 @@ export function AccessForm({
             key={role}
             value={role}
           >
-            {role}
+            {roleLabel(tr, role)}
           </NativeSelectOption>
         ))}
       </NativeSelect>
@@ -192,6 +205,88 @@ export function RejectForm({ userId }: { userId: string }) {
           }
         }}
       />
+    </form>
+  );
+}
+
+/**
+ * Exempt from the payment rule (spec 5.14): never disabled for not paying, until a day or for good. An exempt account
+ * shows its note and can have the exemption taken away.
+ */
+export function ExemptForm({
+  userId,
+  exempt,
+  until,
+  note,
+}: {
+  userId: string;
+  exempt: boolean;
+  until: string | null;
+  note: string | null;
+}) {
+  const t = useTranslations("Users");
+  const id = useId();
+  const feedback = useActionFeedback();
+  const [pending, startTransition] = useTransition();
+  const form = useForm<ExemptValues>({
+    resolver: zodResolver(exemptSchema),
+    defaultValues: { until: "", note: "" },
+  });
+
+  if (exempt) {
+    return (
+      <div className="space-y-2">
+        <p className="text-sm">
+          {until ? t("exemptUntil", { until }) : t("exemptForGood")}
+          {note && <span className="text-muted-foreground"> · {note}</span>}
+        </p>
+        <ConfirmButton
+          label={t("removeExempt")}
+          title={t("confirmRemoveExempt")}
+          variant="outline"
+          onConfirm={async () => {
+            feedback(await removeExemptAction(userId), t("saved"));
+          }}
+        />
+      </div>
+    );
+  }
+  return (
+    <form
+      className="grid max-w-xl gap-3 sm:grid-cols-[12rem_1fr]"
+      onSubmit={form.handleSubmit((values) =>
+        startTransition(async () => {
+          if (feedback(await setExemptAction(userId, values), t("saved"))) {
+            form.reset();
+          }
+        })
+      )}
+    >
+      <div className="space-y-2">
+        <Label htmlFor={`${id}-until`}>{t("exemptUntilLabel")}</Label>
+        <DateInput
+          id={`${id}-until`}
+          {...form.register("until")}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={`${id}-note`}>{t("exemptNote")}</Label>
+        <Input
+          id={`${id}-note`}
+          maxLength={MAX_NOTE}
+          {...form.register("note")}
+        />
+        <FormError message={form.formState.errors.note?.message} />
+      </div>
+      <div className="sm:col-span-2">
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={pending}
+        >
+          {t("makeExempt")}
+        </Button>
+      </div>
     </form>
   );
 }

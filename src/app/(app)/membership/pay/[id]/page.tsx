@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
-import { PaymentDetails } from "@/components/payment/payment-details";
+import { PaymentDetails } from "@/components/payment/payment-details.client";
 import { ReportPaidForm } from "@/components/payment/report-paid-form.client";
 import { getPaymentRequest } from "@/lib/membership/membership.server";
+import { hasPayee } from "@/lib/membership/payee";
+import { payTitle } from "@/lib/membership/pay-title";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
 import { reportPaidAction } from "@/app/(app)/membership/actions.server";
@@ -22,15 +24,11 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
     }
 
     const open = request.status === "OPEN" || request.status === "REPORTED";
+    const title = payTitle(request.memberships, await getLocale());
 
     return (
       <Page variant="content">
-        <PageHeader title={t("payTitle")} />
-        <p>
-          {request.memberships
-            .map((item) => (item.lifetime ? t("lifeFrom", { year: item.year }) : String(item.year)))
-            .join(", ")}
-        </p>
+        <PageHeader title={t(title.key, title.values)} />
         {request.family && (
           <p className="text-muted-foreground text-sm">
             {request.familyIncomplete
@@ -58,7 +56,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
               swishLink={request.swishLink}
               qr={request.qr}
             />
-            {request.status === "REPORTED" ? (
+            {!hasPayee(request.payee) ? null : request.status === "REPORTED" ? (
               <p
                 role="status"
                 className="font-semibold"

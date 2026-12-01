@@ -3,9 +3,9 @@
 import { useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
-import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
+import { FileInput } from "@/components/file-input.client";
 import { type ImportSummary, importFileAction } from "@/app/(app)/treasurer/actions.server";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 
@@ -57,12 +57,12 @@ export function ImportForm({ formats }: { formats: { id: string; name: string }[
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${id}-file`}>{t("file")}</Label>
-          <Input
+          <FileInput
             id={`${id}-file`}
-            type="file"
             name="file"
             accept=".csv,.txt,text/csv"
             required
+            className="w-80 max-w-full"
           />
         </div>
         <Button

@@ -39,7 +39,7 @@ describe("members", () => {
       note: null,
     });
     expect(await sendPaymentLink("sp-1", ["f1"])).toBe(true);
-    expect(await sendRenewals(2027, "f2")).toEqual({ sent: 2, skipped: 1 });
+    expect(await sendRenewals(2027, "f2", null, null)).toEqual({ sent: 2, skipped: 1 });
   });
 });
 

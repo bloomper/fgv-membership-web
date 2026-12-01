@@ -2,14 +2,15 @@
 
 import { useId, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
 import { FormError } from "@/components/form-error";
-import { retireFeeAction, saveFeeAction } from "@/app/(app)/admin/fees/actions.server";
+import { YearSelect, yearRange } from "@/components/year-select.client";
+import { saveFeeAction } from "@/app/(app)/admin/fees/actions.server";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { FEE_KINDS, type FeeValues, feeSchema } from "@/lib/fees/schema";
 
@@ -23,8 +24,21 @@ export type FeeRow = {
   retired: boolean;
 };
 
-/** A fee level; with no fee given, a new one. */
-export function FeeForm({ fee }: { fee: FeeRow | null }) {
+/**
+ * A fee level; with no fee given, a new one, for `defaultYear`. The year is picked from a list; a life fee may leave it
+ * empty to be offered from the start.
+ */
+export function FeeForm({
+  fee,
+  defaultYear,
+  thisYear,
+  onSaved,
+}: {
+  fee: FeeRow | null;
+  defaultYear: number;
+  thisYear: number;
+  onSaved?: () => void;
+}) {
   const t = useTranslations("Fees");
   const id = useId();
   const feedback = useActionFeedback();
@@ -33,19 +47,20 @@ export function FeeForm({ fee }: { fee: FeeRow | null }) {
     resolver: zodResolver(feeSchema),
     defaultValues: fee
       ? { kind: fee.kind, year: fee.year, nameSv: fee.nameSv, nameEn: fee.nameEn, amount: fee.amount }
-      : { kind: "STANDARD", year: new Date().getFullYear() + 1, nameSv: "", nameEn: "", amount: undefined },
+      : { kind: "STANDARD", year: defaultYear, nameSv: "", nameEn: "", amount: undefined },
   });
   const { errors } = form.formState;
+  const kind = useWatch({ control: form.control, name: "kind" });
 
   return (
     <form
-      className="flex flex-wrap items-start gap-3"
+      className="grid gap-4 sm:grid-cols-2"
       onSubmit={form.handleSubmit((values) =>
         startTransition(async () => {
           const result = await saveFeeAction(fee?.id ?? null, values);
 
-          if (feedback(result, t("saved")) && !fee) {
-            form.reset();
+          if (feedback(result, t("saved"))) {
+            onSaved?.();
           }
         })
       )}
@@ -54,25 +69,34 @@ export function FeeForm({ fee }: { fee: FeeRow | null }) {
         <Label htmlFor={`${id}-kind`}>{t("kind")}</Label>
         <NativeSelect
           id={`${id}-kind`}
+          className="w-full"
           {...form.register("kind")}
         >
-          {FEE_KINDS.map((kind) => (
+          {FEE_KINDS.map((option) => (
             <NativeSelectOption
-              key={kind}
-              value={kind}
+              key={option}
+              value={option}
             >
-              {t(`kinds.${kind}`)}
+              {t(`kinds.${option}`)}
             </NativeSelectOption>
           ))}
         </NativeSelect>
       </div>
       <div className="space-y-2">
-        <Label htmlFor={`${id}-year`}>{t("year")}</Label>
-        <Input
-          id={`${id}-year`}
-          className="w-24"
-          type="number"
-          {...form.register("year", { setValueAs: (value) => (value === "" || value === null ? null : Number(value)) })}
+        <Label htmlFor={`${id}-year`}>{kind === "LIFETIME" ? t("firstYear") : t("year")}</Label>
+        <Controller
+          control={form.control}
+          name="year"
+          render={({ field }) => (
+            <YearSelect
+              id={`${id}-year`}
+              className="w-full"
+              value={field.value}
+              onChange={field.onChange}
+              years={yearRange(thisYear - 2, thisYear + 3)}
+              emptyLabel={kind === "LIFETIME" ? t("fromStart") : undefined}
+            />
+          )}
         />
         <FormError message={errors.year?.message} />
       </div>
@@ -98,35 +122,20 @@ export function FeeForm({ fee }: { fee: FeeRow | null }) {
         <Label htmlFor={`${id}-amount`}>{t("amount")}</Label>
         <Input
           id={`${id}-amount`}
-          className="w-24"
           type="number"
+          inputMode="numeric"
           min={0}
           {...form.register("amount", { valueAsNumber: true })}
         />
         <FormError message={errors.amount?.message} />
       </div>
-      <div className="flex gap-2 self-end">
+      <div className="flex items-end justify-end sm:col-span-2">
         <Button
           type="submit"
-          variant="outline"
           disabled={pending}
         >
           {t("save")}
         </Button>
-        {fee && (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={pending}
-            onClick={() =>
-              startTransition(async () => {
-                feedback(await retireFeeAction(fee.id, !fee.retired));
-              })
-            }
-          >
-            {fee.retired ? t("restore") : t("retire")}
-          </Button>
-        )}
       </div>
     </form>
   );

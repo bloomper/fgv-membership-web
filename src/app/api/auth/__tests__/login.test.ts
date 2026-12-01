@@ -9,11 +9,14 @@ const redirect = vi.hoisted(() =>
   })
 );
 const signInSocial = vi.hoisted(() => vi.fn());
+const getSession = vi.hoisted(() => vi.fn());
+const getSessionContext = vi.hoisted(() => vi.fn());
 const store = vi.hoisted(() => ({ has: vi.fn(), set: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("next/headers", () => ({ cookies: async () => store }));
-vi.mock("@/auth", () => ({ auth: { api: { signInSocial } } }));
+vi.mock("@/auth", () => ({ auth: { api: { signInSocial, getSession } } }));
+vi.mock("@/utils/auth.server", () => ({ getSessionContext }));
 
 const request = (path: string, cookie = "") =>
   new NextRequest(`https://app.test${path}`, { headers: cookie ? { cookie } : {} });
@@ -21,6 +24,8 @@ const request = (path: string, cookie = "") =>
 describe("logging in", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    getSession.mockResolvedValue(null);
+    getSessionContext.mockResolvedValue({ session: null, accessToken: null, roles: [] });
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
@@ -31,6 +36,31 @@ describe("logging in", () => {
       "redirect:https://auth.test/authorize"
     );
     expect(signInSocial.mock.calls[0][0].body.additionalParams).toEqual({ ui_locales: "en", theme: "dark" });
+  });
+
+  it("asks Keycloak silently, from the app switcher, whether the user is logged in elsewhere", async () => {
+    getSession.mockResolvedValue(null);
+    signInSocial.mockResolvedValue({ url: "https://auth.test/authorize" });
+
+    await expect(login(request("/api/auth/login?silent=1"))).rejects.toThrow("redirect:https://auth.test/authorize");
+    expect(signInSocial.mock.calls[0][0].body.additionalParams).toMatchObject({ prompt: "none" });
+    expect(signInSocial.mock.calls[0][0].body.errorCallbackURL).toBe("/api/auth/login-error?silent=1");
+  });
+
+  it("lets someone who is logged in here straight in on a silent login", async () => {
+    getSessionContext.mockResolvedValue({ session: { user: { id: "u1" } }, accessToken: "token", roles: [] });
+
+    await expect(login(request("/api/auth/login?silent=1"))).rejects.toThrow("redirect:/");
+    expect(signInSocial).not.toHaveBeenCalled();
+  });
+
+  it("asks Keycloak again for a session whose access token can no longer be had, instead of looping", async () => {
+    // The start page treats such a session as logged out and sends the visitor here
+    getSession.mockResolvedValue({ user: { id: "u1" } });
+    signInSocial.mockResolvedValue({ url: "https://auth.test/authorize" });
+
+    await expect(login(request("/api/auth/login?silent=1"))).rejects.toThrow("redirect:https://auth.test/authorize");
+    expect(store.set).toHaveBeenCalledWith("sso_checked", "1", expect.objectContaining({ maxAge: 60 }));
   });
 
   it("fails loudly when Keycloak gives no address", async () => {

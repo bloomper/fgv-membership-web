@@ -2,16 +2,24 @@ import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { getSessionContext } from "@/utils/auth.server";
 import { normalizeLocale } from "@/utils/utils.server";
 import { normalizeTheme, SSO_CHECKED_COOKIE } from "@/utils/auth";
 
 /**
- * Starts signing in with Keycloak, showing its pages in the user's language and theme. With `silent=1` it only asks
- * Keycloak whether the user is already logged in to another FGV application (`prompt=none`), and remembers for a
- * minute that it asked, so a visitor without a Keycloak session gets the start page instead of a redirect loop.
+ * Starts signing in with Keycloak, showing its pages in the user's language and theme. With `silent=1`, which the app
+ * switcher of the other FGV applications and the start page use, it only asks Keycloak whether the user is already
+ * logged in to another FGV application (`prompt=none`), and remembers for a minute that it asked, so a visitor without
+ * a Keycloak session gets the start page instead of a redirect loop. Someone already logged in here goes straight in;
+ * a session whose access token can no longer be had (the Keycloak session has ended) does not count, or the start page,
+ * which treats it as logged out, and this route would send each other back and forth.
  */
 export const GET = async (req: NextRequest) => {
   const silent = req.nextUrl.searchParams.get("silent") === "1";
+
+  if (silent && (await getSessionContext()).session) {
+    redirect("/");
+  }
 
   const cookieLocale = req.cookies.get("locale")?.value;
   const locale = normalizeLocale(cookieLocale);

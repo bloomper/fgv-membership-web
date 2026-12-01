@@ -38,10 +38,10 @@ export default defineConfig({
       exclude: ["**/*.d.ts", "**/__tests__/**", "src/hooks/use-mobile.ts", "src/components/ui/**"],
       // A floor at today's level, to be raised as the forms get tests
       thresholds: {
-        statements: 50,
-        branches: 46,
-        functions: 48,
-        lines: 50,
+        statements: 54,
+        branches: 50,
+        functions: 50,
+        lines: 54,
       },
     },
   },

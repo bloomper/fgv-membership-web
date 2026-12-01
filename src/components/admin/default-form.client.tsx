@@ -8,6 +8,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
 import { setDefaultAccessAction } from "@/app/(app)/admin/defaults/actions.server";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { roleLabel } from "@/utils/roles";
 import { type DefaultAccessValues, defaultAccessSchema } from "@/lib/defaults/schema";
 
 /** The highest role a new account gets on one application. */
@@ -25,6 +26,7 @@ export function DefaultForm({
   role: string | null;
 }) {
   const t = useTranslations("Defaults");
+  const tr = useTranslations("Roles");
   const feedback = useActionFeedback();
   const [pending, startTransition] = useTransition();
   const form = useForm<DefaultAccessValues>({
@@ -41,7 +43,7 @@ export function DefaultForm({
         })
       )}
     >
-      <span className="w-48 font-medium">{name}</span>
+      <span className="w-full font-medium sm:w-48">{name}</span>
       <NativeSelect
         aria-label={name}
         {...form.register("role")}
@@ -52,7 +54,7 @@ export function DefaultForm({
             key={option}
             value={option}
           >
-            {option}
+            {roleLabel(tr, option)}
           </NativeSelectOption>
         ))}
       </NativeSelect>

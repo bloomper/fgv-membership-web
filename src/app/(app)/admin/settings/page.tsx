@@ -1,5 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { SettingsForm } from "@/components/admin/settings-form.client";
+import { TriangleAlert } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@bloomper/fgv-web-ui/ui/alert";
+import { hasPayee } from "@/lib/membership/payee";
 import { getSettings } from "@/lib/settings/settings.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
@@ -17,6 +20,13 @@ export default async function SettingsPage() {
           title={t("title")}
           description={t("intro")}
         />
+        {settings && !hasPayee(settings) && (
+          <Alert variant="destructive">
+            <TriangleAlert />
+            <AlertTitle>{t("noPayeeTitle")}</AlertTitle>
+            <AlertDescription>{t("noPayee")}</AlertDescription>
+          </Alert>
+        )}
         {settings && (
           <SettingsForm
             settings={{
@@ -26,6 +36,8 @@ export default async function SettingsPage() {
               payeeName: settings.payeeName ?? "",
               reminderDays: settings.reminderDays,
               recipients: settings.recipients.join("\n"),
+              paymentDeadline: settings.paymentDeadline.replace(/^--/, ""),
+              warningDays: settings.warningDays,
             }}
           />
         )}

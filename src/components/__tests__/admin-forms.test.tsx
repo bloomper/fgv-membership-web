@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FeeForm } from "@/components/admin/fee-form.client";
+import { FeesOverview } from "@/components/admin/fees-overview.client";
 import { SettingsForm } from "@/components/admin/settings-form.client";
 import { DefaultForm } from "@/components/admin/default-form.client";
 import { AccessForm } from "@/components/admin/user-controls.client";
@@ -10,17 +11,26 @@ import { Checklist } from "@/components/checklist.client";
 
 const saveFeeAction = vi.hoisted(() => vi.fn());
 const retireFeeAction = vi.hoisted(() => vi.fn());
+const copyFeesAction = vi.hoisted(() => vi.fn());
+const retireYearAction = vi.hoisted(() => vi.fn());
 const saveSettingsAction = vi.hoisted(() => vi.fn());
 const setDefaultAccessAction = vi.hoisted(() => vi.fn());
 const setAccessAction = vi.hoisted(() => vi.fn());
 
-vi.mock("@/app/(app)/admin/fees/actions.server", () => ({ saveFeeAction, retireFeeAction }));
+vi.mock("@/app/(app)/admin/fees/actions.server", () => ({
+  saveFeeAction,
+  retireFeeAction,
+  copyFeesAction,
+  retireYearAction,
+}));
 vi.mock("@/app/(app)/admin/settings/actions.server", () => ({ saveSettingsAction }));
 vi.mock("@/app/(app)/admin/defaults/actions.server", () => ({ setDefaultAccessAction }));
 vi.mock("@/app/(app)/admin/users/actions.server", () => ({
   setAccessAction,
   rejectUserAction: vi.fn(),
   userAction: vi.fn(),
+  setExemptAction: vi.fn(),
+  removeExemptAction: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -40,7 +50,13 @@ describe("FeeForm", () => {
 
   it("saves a change to a fee with the id it has", async () => {
     saveFeeAction.mockResolvedValue({ ok: true, data: null });
-    render(<FeeForm fee={fee} />);
+    render(
+      <FeeForm
+        fee={fee}
+        defaultYear={2027}
+        thisYear={2026}
+      />
+    );
 
     await userEvent.clear(screen.getByLabelText("amount"));
     await userEvent.type(screen.getByLabelText("amount"), "250");
@@ -55,23 +71,128 @@ describe("FeeForm", () => {
   });
 
   it("keeps a new fee without a name from being sent", async () => {
-    render(<FeeForm fee={null} />);
+    render(
+      <FeeForm
+        fee={null}
+        defaultYear={2027}
+        thisYear={2026}
+      />
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "save" }));
 
     expect((await screen.findAllByText("required")).length).toBeGreaterThan(0);
     expect(saveFeeAction).not.toHaveBeenCalled();
   });
+});
 
-  it("retires and offers a fee again", async () => {
-    retireFeeAction.mockResolvedValue({ ok: true, data: null });
-    const { rerender } = render(<FeeForm fee={fee} />);
+describe("FeesOverview", () => {
+  const fees = [
+    {
+      id: "s26",
+      year: 2026,
+      kind: "STANDARD" as const,
+      nameSv: "Medlem 2026",
+      nameEn: "Member 2026",
+      amount: 150,
+      retired: false,
+    },
+    {
+      id: "f26",
+      year: 2026,
+      kind: "FAMILY" as const,
+      nameSv: "Familj 2026",
+      nameEn: "Family 2026",
+      amount: 250,
+      retired: false,
+    },
+    {
+      id: "s27",
+      year: 2027,
+      kind: "STANDARD" as const,
+      nameSv: "Medlem 2027",
+      nameEn: "Member 2027",
+      amount: 150,
+      retired: false,
+    },
+    {
+      id: "s23",
+      year: 2023,
+      kind: "STANDARD" as const,
+      nameSv: "Medlem 2023",
+      nameEn: "Member 2023",
+      amount: 120,
+      retired: true,
+    },
+    {
+      id: "life",
+      year: null,
+      kind: "LIFETIME" as const,
+      nameSv: "Livstid",
+      nameEn: "Life",
+      amount: 1500,
+      retired: false,
+    },
+  ];
 
-    await userEvent.click(screen.getByRole("button", { name: "retire" }));
-    await waitFor(() => expect(retireFeeAction).toHaveBeenCalledWith("f1", true));
+  const render2026 = () =>
+    render(
+      <FeesOverview
+        fees={fees}
+        thisYear={2026}
+      />
+    );
+  const [yearsTable, feesTable] = [0, 1].map((index) => () => screen.getAllByRole("table")[index]);
 
-    rerender(<FeeForm fee={{ ...fee, retired: true }} />);
-    expect(screen.getByRole("button", { name: "restore" })).toBeInTheDocument();
+  it("lists each year once, newest first, and every fee, the life fee included", () => {
+    render2026();
+
+    const years = within(yearsTable())
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => within(row).getAllByRole("cell")[0].textContent);
+
+    expect(years).toEqual(["2027", "2026", "2023"]);
+    for (const name of ["Medlem 2027", "Familj 2026", "Medlem 2023", "Livstid"]) {
+      expect(within(feesTable()).getByText(name)).toBeInTheDocument();
+    }
+  });
+
+  it("shows a year's fees when the year is picked", async () => {
+    render2026();
+
+    await userEvent.click(within(yearsTable()).getByText("2026"));
+
+    expect(within(feesTable()).getByText("Medlem 2026")).toBeInTheDocument();
+    expect(within(feesTable()).queryByText("Medlem 2027")).not.toBeInTheDocument();
+    expect(within(feesTable()).queryByText("Livstid")).not.toBeInTheDocument();
+  });
+
+  it("takes a whole year out of use, or copies it to the next year, from the year's menu", async () => {
+    retireYearAction.mockResolvedValue({ ok: true, data: 2 });
+    copyFeesAction.mockResolvedValue({ ok: true, data: 1 });
+    render2026();
+
+    await userEvent.click(screen.getByRole("button", { name: /yearMenu.*2026/ }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "retireYear" }));
+    await waitFor(() => expect(retireYearAction).toHaveBeenCalledWith(2026, true));
+
+    // The year menus are disabled until the retiring is done, and drawn anew then: find the button again once it is
+    // enabled, or a slow run (CI, with coverage) clicks a disabled one
+    await waitFor(() => expect(screen.getByRole("button", { name: /yearMenu.*2027/ })).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: /yearMenu.*2027/ }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: /copyTo/ }));
+    await waitFor(() => expect(copyFeesAction).toHaveBeenCalledWith(2027));
+  });
+
+  it("offers a retired year again", async () => {
+    retireYearAction.mockResolvedValue({ ok: true, data: 1 });
+    render2026();
+
+    await userEvent.click(screen.getByRole("button", { name: /yearMenu.*2023/ }));
+    expect(screen.queryByRole("menuitem", { name: "retireYear" })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("menuitem", { name: "restoreYear" }));
+    await waitFor(() => expect(retireYearAction).toHaveBeenCalledWith(2023, false));
   });
 });
 
@@ -83,6 +204,8 @@ describe("SettingsForm", () => {
     payeeName: "FGV",
     reminderDays: 3,
     recipients: "a@example.org",
+    paymentDeadline: "03-31",
+    warningDays: 14,
   };
 
   it("keeps the reminder time between 1 and 60 days", async () => {

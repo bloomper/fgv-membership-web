@@ -6,7 +6,7 @@ import { runMutation, runQuery } from "@/lib/graphql.server";
 // The scheduled jobs, which an administrator can also run now (admin.graphqls).
 
 const MaintenanceJobsQuery = graphql(`
-    query MaintenanceJobs { maintenanceJobs { name description lastRun lastResult } }
+    query MaintenanceJobs { maintenanceJobs { name schedule lastRun lastResult lastSucceeded handled } }
 `);
 
 const RunMaintenanceJobMutation = graphql(`
