@@ -177,6 +177,9 @@ describe("FeesOverview", () => {
     await userEvent.click(await screen.findByRole("menuitem", { name: "retireYear" }));
     await waitFor(() => expect(retireYearAction).toHaveBeenCalledWith(2026, true));
 
+    // The year menus are disabled until the retiring is done, and drawn anew then: find the button again once it is
+    // enabled, or a slow run (CI, with coverage) clicks a disabled one
+    await waitFor(() => expect(screen.getByRole("button", { name: /yearMenu.*2027/ })).toBeEnabled());
     await userEvent.click(screen.getByRole("button", { name: /yearMenu.*2027/ }));
     await userEvent.click(await screen.findByRole("menuitem", { name: /copyTo/ }));
     await waitFor(() => expect(copyFeesAction).toHaveBeenCalledWith(2027));
