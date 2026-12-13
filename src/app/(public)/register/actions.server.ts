@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { cookies } from "next/headers";
 import type { z } from "zod";
 import { apiFetchPublic } from "@/lib/api.server";
@@ -9,8 +8,8 @@ import { registerSchema } from "@/lib/register/schema";
 export type RegisterResult = "sent" | "challenge" | "rate" | "invalid" | "unavailable";
 
 /**
- * Creates an account. The API checks the Turnstile answer and the rate limits, so the visitor's address is passed on:
- * without it every registration would count against this server.
+ * Creates an account. The API checks the Turnstile answer and the rate limits; apiFetchPublic passes the visitor's
+ * address on.
  */
 export async function registerAction(
   input: z.input<typeof registerSchema>,
@@ -22,14 +21,12 @@ export async function registerAction(
     return "invalid";
   }
 
-  const requestHeaders = await headers();
   const language = (await cookies()).get("locale")?.value === "en" ? "en" : "sv";
-  const forwarded = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim();
 
   try {
     const response = await apiFetchPublic("/api/registration", {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(forwarded ? { "X-Forwarded-For": forwarded } : {}) },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...values.data, language, turnstileToken }),
     });
 
