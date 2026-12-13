@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getSessionContext } from "@/utils/auth.server";
 import { normalizeLocale } from "@/utils/utils.server";
-import { normalizeTheme, SSO_CHECKED_COOKIE } from "@/utils/auth";
+import { normalizeTheme, returnPath, SSO_CHECKED_COOKIE } from "@/utils/auth";
 
 /**
  * Starts signing in with Keycloak, showing its pages in the user's language and theme. With `silent=1`, which the app
@@ -13,12 +13,14 @@ import { normalizeTheme, SSO_CHECKED_COOKIE } from "@/utils/auth";
  * a Keycloak session gets the start page instead of a redirect loop. Someone already logged in here goes straight in;
  * a session whose access token can no longer be had (the Keycloak session has ended) does not count, or the start page,
  * which treats it as logged out, and this route would send each other back and forth.
+ * Either way it comes back to `returnTo`, the page that was opened.
  */
 export const GET = async (req: NextRequest) => {
   const silent = req.nextUrl.searchParams.get("silent") === "1";
+  const back = returnPath(req.nextUrl.searchParams.get("returnTo"));
 
   if (silent && (await getSessionContext()).session) {
-    redirect("/");
+    redirect(back);
   }
 
   const cookieLocale = req.cookies.get("locale")?.value;
@@ -40,8 +42,8 @@ export const GET = async (req: NextRequest) => {
   const { url } = await auth.api.signInSocial({
     body: {
       provider: "keycloak",
-      callbackURL: "/",
-      ...(silent ? { errorCallbackURL: "/api/auth/login-error?silent=1" } : {}),
+      callbackURL: back,
+      ...(silent ? { errorCallbackURL: `/api/auth/login-error?silent=1&returnTo=${encodeURIComponent(back)}` } : {}),
       additionalParams: {
         ui_locales: locale,
         ...(theme ? { theme } : {}),
