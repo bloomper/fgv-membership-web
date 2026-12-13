@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -12,7 +12,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { PublicHeader } from "@/components/public-header";
 import { LogoHome } from "@bloomper/fgv-web-ui/shell/logo-home";
 import { requireUser } from "@/utils/auth.server";
-import { hasAccess, SSO_CHECKED_COOKIE } from "@/utils/auth";
+import { hasAccess, loginHref, RETURN_TO_HEADER, silentLoginHref, SSO_CHECKED_COOKIE } from "@/utils/auth";
 
 export const instant = false;
 
@@ -21,9 +21,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const t = await getTranslations();
 
   if (!session) {
+    // The page that was opened, e.g. one another FGV application links to, so that logging in comes back to it
+    const returnTo = (await headers()).get(RETURN_TO_HEADER);
+
     // Someone logged in to another FGV application gets in without pressing the login button
     if (!(await cookies()).has(SSO_CHECKED_COOKIE)) {
-      redirect("/api/auth/login?silent=1");
+      redirect(silentLoginHref(returnTo));
     }
 
     return (
@@ -46,7 +49,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <div className="pt-2">
                 <Button
                   nativeButton={false}
-                  render={<a href="/api/auth/login" />}
+                  render={<a href={loginHref(returnTo)} />}
                 >
                   {t("Common.login")}
                 </Button>

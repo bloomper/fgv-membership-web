@@ -40,4 +40,12 @@ describe("proxy", () => {
     await proxy(request("/membership", "better-auth.account_data=abc"));
     expect(getAccessTokenMock).toHaveBeenCalledTimes(1);
   });
+
+  it("tells the layout which page was asked for, so that a login can come back to it", async () => {
+    const response = await proxy(
+      new NextRequest(new URL("http://localhost/pages/42?tab=2"), { headers: { "x-fgv-return-to": "//evil.example" } })
+    );
+
+    expect(response.headers.get("x-middleware-request-x-fgv-return-to")).toBe("/pages/42?tab=2");
+  });
 });
