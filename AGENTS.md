@@ -126,7 +126,8 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   `useActionFeedback` shows as a toast.
 - The API's plain HTTP endpoints (Excel exports, registration, personal links) are called with `apiFetch` /
   `apiFetchPublic` (`src/lib/api.server.ts`); their address is derived from `API_GRAPHQL_ENDPOINT`, so no other
-  variable is needed.
+  variable is needed. Public calls carry `X-Client-IP` (`src/lib/http/client-ip.ts`: Cloudflare's `cf-connecting-ip`,
+  else the proxy's `x-forwarded-for`) with `API_CLIENT_IP_SECRET`, which the API needs before it trusts the address.
 - Errors carry `extensions.classification`: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `BAD_REQUEST` (the message says
   why), `CONFLICT`, `SPEXREGISTER_UNAVAILABLE` and `DIRECTORY_UNAVAILABLE`.
 - Amounts are whole kronor, as numbers: show them with `formatAmount`. Dates are `yyyy-mm-dd` and times
