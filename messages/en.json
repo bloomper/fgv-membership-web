@@ -57,8 +57,7 @@
     "no": "No",
     "none": "None",
     "send": "Send",
-    "kr": "{amount} kr",
-    "page": "Page {page}"
+    "kr": "{amount} kr"
   },
   "Error": {
     "title": "Something went wrong",

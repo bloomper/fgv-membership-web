@@ -57,8 +57,7 @@
     "no": "Nej",
     "none": "Inga",
     "send": "Skicka",
-    "kr": "{amount} kr",
-    "page": "Sida {page}"
+    "kr": "{amount} kr"
   },
   "Error": {
     "title": "Något gick fel",
