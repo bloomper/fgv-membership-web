@@ -17,31 +17,41 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 const sentHeaders = () => (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Headers;
 
 describe("apiFetchPublic", () => {
-  it("passes the visitor's address on, so that the server's limits count each visitor", async () => {
+  it("names the visitor's address with the shared secret, so that the server's limits count each visitor", async () => {
     const { apiFetchPublic } = await import("@/lib/api.server");
 
+    vi.stubEnv("API_CLIENT_IP_SECRET", "s3cret");
     requestHeaders.mockResolvedValue(new Headers({ "x-forwarded-for": "198.51.100.2, 10.0.0.1" }));
     await apiFetchPublic("/api/personal/abc", { headers: { "Content-Type": "application/json" } });
 
-    expect(sentHeaders().get("x-forwarded-for")).toBe("198.51.100.2");
+    expect(sentHeaders().get("x-client-ip")).toBe("198.51.100.2");
+    expect(sentHeaders().get("x-client-ip-secret")).toBe("s3cret");
     expect(sentHeaders().get("content-type")).toBe("application/json");
   });
 
-  it("sends no address when there is none, or no request to read it from", async () => {
+  it("names no address without the secret, without an address or outside a request", async () => {
     const { apiFetchPublic } = await import("@/lib/api.server");
 
+    vi.stubEnv("API_CLIENT_IP_SECRET", "");
+    requestHeaders.mockResolvedValue(new Headers({ "x-forwarded-for": "198.51.100.2" }));
+    await apiFetchPublic("/api/registration/verify");
+    expect(sentHeaders().has("x-client-ip")).toBe(false);
+
+    vi.stubEnv("API_CLIENT_IP_SECRET", "s3cret");
+    fetchMock.mockClear();
     requestHeaders.mockResolvedValue(new Headers());
     await apiFetchPublic("/api/registration/verify");
-    expect(sentHeaders().has("x-forwarded-for")).toBe(false);
+    expect(sentHeaders().has("x-client-ip")).toBe(false);
 
     fetchMock.mockClear();
     requestHeaders.mockRejectedValue(new Error("outside a request"));
     await apiFetchPublic("/api/registration/verify");
-    expect(sentHeaders().has("x-forwarded-for")).toBe(false);
+    expect(sentHeaders().has("x-client-ip-secret")).toBe(false);
   });
 });

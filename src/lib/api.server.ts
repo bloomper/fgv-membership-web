@@ -2,6 +2,7 @@ import "server-only";
 
 import { headers as requestHeaders } from "next/headers";
 import { getLocale } from "next-intl/server";
+import { clientIp } from "@/lib/http/client-ip";
 import { getAccessToken } from "@/utils/auth.server";
 
 /**
@@ -27,28 +28,28 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
 }
 
 /**
- * The visitor's address, as the reverse proxy in front of the web passed it on (the first X-Forwarded-For entry), or null
- * outside a request.
- */
-export async function visitorAddress(): Promise<string | null> {
-  try {
-    return (await requestHeaders()).get("x-forwarded-for")?.split(",")[0]?.trim() || null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Calls a public endpoint of the server without the user's token: registration and personal payment links. The
- * visitor's address is passed on, because the server limits these per address; without it every visitor would count
- * against this web's own address and share one limit.
+ * Calls a public endpoint of the server without the user's token: registration and personal payment links. The server
+ * limits these per visitor, so the visitor's address is named in X-Client-IP, which it trusts only together with the
+ * secret it shares with this web (API_CLIENT_IP_SECRET). Without the secret every visitor counts as this web's own
+ * address. As Spexgram does.
  */
 export async function apiFetchPublic(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
-  const address = await visitorAddress();
+  const secret = process.env.API_CLIENT_IP_SECRET;
+  const client = secret ? await visitorAddress() : null;
 
-  if (address) {
-    headers.set("X-Forwarded-For", address);
+  if (client && secret) {
+    headers.set("X-Client-IP", client);
+    headers.set("X-Client-IP-Secret", secret);
   }
   return fetch(apiUrl(path), { ...init, headers, cache: "no-store" });
+}
+
+/** The visitor's address from the headers in front of the web, or null outside a request. */
+async function visitorAddress(): Promise<string | null> {
+  try {
+    return clientIp(await requestHeaders());
+  } catch {
+    return null;
+  }
 }

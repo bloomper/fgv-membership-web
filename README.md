@@ -33,16 +33,17 @@ Keycloak and the API must be running; see `fgv-membership-deploy`.
 
 ## Configuration
 
-| Variable                                                                 | Purpose                                                                                                                  |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `BETTER_AUTH_URL`                                                        | This site's address                                                                                                      |
-| `AUTH_SECRET`                                                            | At least 32 random characters                                                                                            |
-| `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`        | The `fgv-membership` client                                                                                              |
-| `API_GRAPHQL_ENDPOINT`                                                   | The API (locally `http://localhost:8090/api/graphql`); registration, personal links and the exports are on the same host |
-| `TURNSTILE_SITE_KEY`                                                     | The public key of the Turnstile widget. Cloudflare's `1x00000000000000000000AA` always passes                            |
-| `SUPPORT_EMAIL`, `FEEDBACK_EMAIL`, `SUPPORTED_LOCALES`, `DEFAULT_LOCALE` | In `.env`, which is committed                                                                                            |
-| `*_WEB_URL`                                                              | The other FGV applications, for the switcher in the header (optional)                                                    |
-| `UMAMI_URL`, `UMAMI_WEBSITE_ID`                                          | Visitor statistics (optional)                                                                                            |
+| Variable                                                                 | Purpose                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_URL`                                                        | This site's address                                                                                                                                                                                     |
+| `AUTH_SECRET`                                                            | At least 32 random characters                                                                                                                                                                           |
+| `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`        | The `fgv-membership` client                                                                                                                                                                             |
+| `API_GRAPHQL_ENDPOINT`                                                   | The API (locally `http://localhost:8090/api/graphql`); registration, personal links and the exports are on the same host                                                                                |
+| `TURNSTILE_SITE_KEY`                                                     | The public key of the Turnstile widget. Cloudflare's `1x00000000000000000000AA` always passes                                                                                                           |
+| `API_CLIENT_IP_SECRET`                                                   | Optional: the secret shared with the API's `API_CLIENT_IP_SECRET`, sent with the visitor's address so that registration and personal links are limited per visitor; without it they are limited per web |
+| `SUPPORT_EMAIL`, `FEEDBACK_EMAIL`, `SUPPORTED_LOCALES`, `DEFAULT_LOCALE` | In `.env`, which is committed                                                                                                                                                                           |
+| `*_WEB_URL`                                                              | The other FGV applications, for the switcher in the header (optional)                                                                                                                                   |
+| `UMAMI_URL`, `UMAMI_WEBSITE_ID`                                          | Visitor statistics (optional)                                                                                                                                                                           |
 
 ## License
 

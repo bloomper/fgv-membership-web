@@ -12,6 +12,7 @@ const appEnv: Record<string, string> = {
   FEEDBACK_EMAIL: "feedback.membership@example.org",
   BETTER_AUTH_URL: BASE_URL,
   TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+  API_CLIENT_IP_SECRET: "",
   SPEXREGISTER_WEB_URL: "https://register.e2e.test",
 };
 
