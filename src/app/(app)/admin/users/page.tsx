@@ -6,8 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { UsersToolbar } from "@/components/admin/users-toolbar.client";
-import { ServerPagination } from "@/components/server-pagination.client";
-import { pageSizeOf } from "@/utils/pagination";
+import { ServerPagination } from "@bloomper/fgv-web-ui/shell/server-pagination";
+import { pageOf, pageSizeOf } from "@bloomper/fgv-web-ui/shell/pagination";
 import { listNewAccounts, listUsers, USER_STATUSES } from "@/lib/users/users.server";
 import { formatDate } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
@@ -26,7 +26,7 @@ export default async function UsersPage({
     const { q = "", status, page, size } = await searchParams;
     const selected = USER_STATUSES.find((candidate) => candidate === status);
     const pageSize = pageSizeOf(size, DEFAULT_PAGE_SIZE);
-    const current = Math.max(1, Number(page) || 1);
+    const current = pageOf(page);
     const [users, newAccounts] = await Promise.all([
       listUsers(q, selected, (current - 1) * pageSize, pageSize),
       listNewAccounts(),

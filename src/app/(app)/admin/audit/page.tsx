@@ -4,10 +4,10 @@ import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { ActionBadge } from "@/components/audit/action-badge.client";
 import { ChangeLogFilters } from "@/components/audit/change-log-filters.client";
-import { ServerPagination } from "@/components/server-pagination.client";
+import { ServerPagination } from "@bloomper/fgv-web-ui/shell/server-pagination";
 import { AUDIT_PAGE_SIZE, type AuditSearch, getAuditChoices, getAuditLog } from "@/lib/audit/audit.server";
 import { formatInstant } from "@/utils/format";
-import { pageSizeOf } from "@/utils/pagination";
+import { pageOf, pageSizeOf } from "@bloomper/fgv-web-ui/shell/pagination";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
 
@@ -22,7 +22,7 @@ export default async function ChangeLogPage({
   return withPolicyPage(Policies.admin.requireAdmin, async () => {
     const t = await getTranslations("Audit");
     const { page: pageParam, size, q, action, actor, from, to } = await searchParams;
-    const page = Math.max(1, Number(pageParam) || 1);
+    const page = pageOf(pageParam);
     const pageSize = pageSizeOf(size, AUDIT_PAGE_SIZE);
     const search: AuditSearch = {
       q: q?.trim() || undefined,
