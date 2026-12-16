@@ -16,7 +16,7 @@ import {
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { copyFeesAction, retireFeeAction, retireYearAction } from "@/app/(app)/admin/fees/actions.server";
 import { FeeForm, type FeeRow } from "@/components/admin/fee-form.client";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { DataTable, type DataTableColumnDef, SortableHeader } from "@/components/data-table.client";
 import { matchesWords, TableSearch } from "@/components/table-search.client";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
