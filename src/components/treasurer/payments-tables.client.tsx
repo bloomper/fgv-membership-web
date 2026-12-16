@@ -8,7 +8,7 @@ import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@bloomper/fgv-web-ui/ui/dialog";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { DataTable, type DataTableColumnDef, SortableHeader } from "@/components/data-table.client";
 import { matchesWords, TableSearch } from "@/components/table-search.client";
 import { RecordPaymentForm } from "@/components/treasurer/record-payment-form.client";

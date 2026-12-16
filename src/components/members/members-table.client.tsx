@@ -7,7 +7,7 @@ import { X } from "lucide-react";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { DataTable, type DataTableColumnDef, SortableHeader } from "@/components/data-table.client";
 import { matchesWords, TableSearch } from "@/components/table-search.client";
 import { MEMBER_HOWS, MEMBER_STATUSES } from "@/lib/members/schema";
