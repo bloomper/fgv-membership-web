@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
-import { FileInput } from "@/components/file-input.client";
+import { FileInput } from "@bloomper/fgv-web-ui/shell/file-input";
 import { type ImportSummary, importFileAction } from "@/app/(app)/treasurer/actions.server";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 

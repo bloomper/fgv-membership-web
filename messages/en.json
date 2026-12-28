@@ -5,8 +5,6 @@
   },
   "Common": {
     "login": "Log in",
-    "logout": "Log out",
-    "loggedOut": "You are logged out",
     "save": "Save",
     "cancel": "Cancel",
     "add": "Add",
@@ -14,12 +12,9 @@
     "delete": "Delete",
     "edit": "Edit",
     "reload": "Reload",
-    "chooseFile": "Choose file…",
-    "noFileChosen": "No file chosen",
     "confirm": "Confirm",
     "loading": "Loading…",
     "saved": "Saved",
-    "myFgvAccount": "My FGV account",
     "search": "Search",
     "selected": "{count, plural, =1 {# selected} other {# selected}}",
     "reset": "Reset",
@@ -35,22 +30,6 @@
     "clearSearch": "Clear search",
     "datePlaceholder": "YYYY-MM-DD",
     "pickDate": "Pick a date",
-    "validation": {
-      "valueMissing": "Please fill in this field.",
-      "selectMissing": "Please select an option.",
-      "checkboxMissing": "Please tick this box to continue.",
-      "fileMissing": "Please choose a file.",
-      "email": "Please enter a valid email address.",
-      "url": "Please enter a valid web address.",
-      "number": "Please enter a number.",
-      "format": "Please enter a value in the right format.",
-      "patternWithHint": "Please enter a value in the right format: {hint}",
-      "tooShort": "Please enter at least {min} characters.",
-      "tooLong": "Please enter at most {max} characters.",
-      "rangeUnderflow": "The value must be at least {min}.",
-      "rangeOverflow": "The value must be at most {max}.",
-      "step": "Please enter a valid value."
-    },
     "register": "Create account",
     "back": "Back",
     "yes": "Yes",
@@ -739,10 +718,6 @@
     "filters": "Filter the change log",
     "search": "Search what was changed…",
     "allActions": "All events",
-    "period": "Period",
-    "untilNow": "today",
-    "pickStart": "Pick the first day.",
-    "pickEnd": "Pick the last day, or close to see up to today.",
     "noMatch": "No changes match the filter",
     "empty": "No changes yet",
     "actions": {
@@ -810,19 +785,11 @@
   "About": {
     "title": "About",
     "heading": "About Membership",
-    "description": "Medlemskap is FGV's service for memberships and membership fees, and for user accounts in FGV's applications.",
-    "behindTheScenes": "Behind the scenes",
-    "feedback": "Feedback",
-    "feedbackDescription": "Do you have ideas for improvements, or have you found a bug? Get in touch at {email}.",
-    "feedbackAction": "Send an email"
+    "description": "Medlemskap is FGV's service for memberships and membership fees, and for user accounts in FGV's applications."
   },
   "Support": {
     "title": "Support",
-    "heading": "How can we help?",
-    "description": "Have you found a bug, or are you having trouble logging in or paying the membership fee? We are happy to help.",
-    "contact": "Contact support",
-    "contactDescription": "Describe the problem as clearly as you can and send it to {email}.",
-    "contactAction": "Email support"
+    "description": "Have you found a bug, or are you having trouble logging in or paying the membership fee? We are happy to help."
   },
   "Validation": {
     "required": "Fill in this field.",

@@ -1,8 +1,8 @@
 import { connection } from "next/server";
-import { AboutPage } from "@/components/about-page.client";
+import { AboutMembership } from "@/components/about-membership.client";
 
 export default async function Page() {
   await connection();
 
-  return <AboutPage feedbackEmail={process.env.FEEDBACK_EMAIL ?? ""} />;
+  return <AboutMembership feedbackEmail={process.env.FEEDBACK_EMAIL ?? ""} />;
 }

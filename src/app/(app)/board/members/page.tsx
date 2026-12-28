@@ -11,7 +11,7 @@ import { MembersYearSelect } from "@/components/members/members-year-select.clie
 import { getMemberTrend, listMembers } from "@/lib/members/members.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /** Statuses that do not count, fetched besides the members so that the list can be filtered on them. */
 const OTHER_STATUSES = ["PENDING", "REPORTED", "CANCELLED"];

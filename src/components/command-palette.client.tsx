@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@bloomper
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { useRoles } from "@/components/roles-provider.client";
 import { GROUPS, HOME, MEMBERSHIP } from "@/utils/navigation";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 type PaletteEntry = {
   id: string;
