@@ -26,7 +26,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bloomper/fgv-web-ui/ui/select";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 export const dataTableFeatures = tableFeatures({
   rowSelectionFeature,

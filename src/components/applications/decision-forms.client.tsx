@@ -21,7 +21,7 @@ import {
   type RejectApplicationValues,
   rejectApplicationSchema,
 } from "@/lib/applications/schema";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * Accept with a spexare found in the register (or a new one made from the account), or reject with a message. `onDone`

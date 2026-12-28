@@ -19,13 +19,22 @@ import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { RECORDED_HOWS } from "@/lib/members/schema";
 import { type ApproveValues, approveSchema, MAX_NOTE } from "@/lib/users/schema";
 import { formatAmount } from "@/utils/format";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
-export type ApprovalFee = { id: string; name: string; kind: string; year: number | null; lifetime: boolean; amount: number };
+export type ApprovalFee = {
+  id: string;
+  name: string;
+  kind: string;
+  year: number | null;
+  lifetime: boolean;
+  amount: number;
+};
 
 /** A spexare pays standard or life fees; someone who is not a spexare is a support member (spec 4.2). */
 function feesFor(fees: ApprovalFee[], spexare: ApproveValues["spexare"]) {
-  return fees.filter((fee) => (spexare === "NONE" ? fee.kind === "SUPPORT" : fee.kind === "STANDARD" || fee.kind === "LIFETIME"));
+  return fees.filter((fee) =>
+    spexare === "NONE" ? fee.kind === "SUPPORT" : fee.kind === "STANDARD" || fee.kind === "LIFETIME"
+  );
 }
 
 function Choice<V extends string>({

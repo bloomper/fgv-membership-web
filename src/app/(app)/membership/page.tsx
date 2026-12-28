@@ -13,7 +13,7 @@ import { requireUser } from "@/utils/auth.server";
 import { formatAmount } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /**

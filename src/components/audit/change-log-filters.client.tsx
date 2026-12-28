@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bloomper/fgv-web-ui/ui/select";
-import { PeriodFilter } from "@/components/audit/period-filter.client";
+import { PeriodFilter } from "@bloomper/fgv-web-ui/shell/period-filter";
 import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { TableSearch } from "@/components/table-search.client";
 import { actionLabel } from "@/components/audit/action-badge.client";

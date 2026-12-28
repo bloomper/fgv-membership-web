@@ -9,7 +9,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Calendar } from "@bloomper/fgv-web-ui/ui/calendar";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@bloomper/fgv-web-ui/ui/popover";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

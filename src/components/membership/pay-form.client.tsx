@@ -12,7 +12,7 @@ import { requestPaymentAction } from "@/app/(app)/membership/actions.server";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { MAX_FAMILY_NOTE } from "@/lib/membership/schema";
 import { formatAmount } from "@/utils/format";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 export type FeeChoice = { id: string; name: string; kind: string; amount: number };
 

@@ -5,8 +5,6 @@
   },
   "Common": {
     "login": "Logga in",
-    "logout": "Logga ut",
-    "loggedOut": "Du är utloggad",
     "save": "Spara",
     "cancel": "Avbryt",
     "add": "Lägg till",
@@ -14,12 +12,9 @@
     "delete": "Radera",
     "edit": "Redigera",
     "reload": "Ladda om",
-    "chooseFile": "Välj fil…",
-    "noFileChosen": "Ingen fil vald",
     "confirm": "Bekräfta",
     "loading": "Laddar…",
     "saved": "Sparat",
-    "myFgvAccount": "Mitt FGV-konto",
     "search": "Sök",
     "selected": "{count, plural, =1 {# vald} other {# valda}}",
     "reset": "Återställ",
@@ -35,22 +30,6 @@
     "clearSearch": "Rensa sökningen",
     "datePlaceholder": "ÅÅÅÅ-MM-DD",
     "pickDate": "Välj datum",
-    "validation": {
-      "valueMissing": "Fyll i det här fältet.",
-      "selectMissing": "Välj ett alternativ.",
-      "checkboxMissing": "Kryssa i den här rutan för att fortsätta.",
-      "fileMissing": "Välj en fil.",
-      "email": "Ange en giltig e-postadress.",
-      "url": "Ange en giltig webbadress.",
-      "number": "Ange ett tal.",
-      "format": "Ange ett värde i rätt format.",
-      "patternWithHint": "Ange ett värde i rätt format: {hint}",
-      "tooShort": "Ange minst {min} tecken.",
-      "tooLong": "Ange högst {max} tecken.",
-      "rangeUnderflow": "Värdet måste vara minst {min}.",
-      "rangeOverflow": "Värdet får vara högst {max}.",
-      "step": "Ange ett giltigt värde."
-    },
     "register": "Skapa konto",
     "back": "Tillbaka",
     "yes": "Ja",
@@ -739,10 +718,6 @@
     "filters": "Filtrera ändringsloggen",
     "search": "Sök i det som ändrades…",
     "allActions": "Alla händelser",
-    "period": "Period",
-    "untilNow": "i dag",
-    "pickStart": "Välj första dagen.",
-    "pickEnd": "Välj sista dagen, eller stäng för att se fram till i dag.",
     "noMatch": "Inga ändringar matchar filtret",
     "empty": "Inga ändringar än",
     "actions": {
@@ -810,19 +785,11 @@
   "About": {
     "title": "Om",
     "heading": "Om Medlemskap",
-    "description": "Medlemskap är FGV:s tjänst för medlemskap och medlemsavgifter, och för användarkonton i FGV:s applikationer.",
-    "behindTheScenes": "Bakom kulisserna",
-    "feedback": "Tyck till",
-    "feedbackDescription": "Har du förslag på förbättringar, eller har du hittat ett fel? Hör av dig på {email}.",
-    "feedbackAction": "Skicka ett e-postmeddelande"
+    "description": "Medlemskap är FGV:s tjänst för medlemskap och medlemsavgifter, och för användarkonton i FGV:s applikationer."
   },
   "Support": {
     "title": "Support",
-    "heading": "Hur kan vi hjälpa till?",
-    "description": "Har du hittat ett fel, eller har du problem med att logga in eller betala medlemsavgiften? Vi hjälper dig gärna.",
-    "contact": "Kontakta supporten",
-    "contactDescription": "Beskriv problemet så tydligt du kan och skicka det till {email}.",
-    "contactAction": "Mejla supporten"
+    "description": "Har du hittat ett fel, eller har du problem med att logga in eller betala medlemsavgiften? Vi hjälper dig gärna."
   },
   "Validation": {
     "required": "Fyll i det här fältet.",
