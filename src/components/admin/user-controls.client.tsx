@@ -16,11 +16,13 @@ import {
   removeExemptAction,
   setAccessAction,
   setExemptAction,
+  updateUserAction,
   userAction,
 } from "@/app/(app)/admin/users/actions.server";
 import { DateInput } from "@/components/date-input.client";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { MAX_NAME } from "@/lib/register/schema";
 import { roleLabel } from "@/utils/roles";
 import {
   type AccessValues,
@@ -31,7 +33,10 @@ import {
   MAX_REJECT_MESSAGE,
   type RejectValues,
   rejectSchema,
+  USER_LANGUAGES,
   type UserAction,
+  type UserDetailsValues,
+  userDetailsSchema,
 } from "@/lib/users/schema";
 
 /** The highest role on one application; the roles below it come with it, and an empty choice takes everything away. */
@@ -105,6 +110,101 @@ export function AccessForm({
       >
         {t("save")}
       </Button>
+    </form>
+  );
+}
+
+/** The user's name, address and language. A new address has to be confirmed by its owner, which the form says. */
+export function UserDetailsForm({ userId, details }: { userId: string; details: UserDetailsValues }) {
+  const t = useTranslations("Users");
+  const id = useId();
+  const feedback = useActionFeedback();
+  const [pending, startTransition] = useTransition();
+  const form = useForm<UserDetailsValues>({ resolver: zodResolver(userDetailsSchema), defaultValues: details });
+  const { errors, defaultValues } = form.formState;
+
+  return (
+    <form
+      noValidate
+      className="grid max-w-xl gap-4 sm:grid-cols-2"
+      onSubmit={form.handleSubmit((values) =>
+        startTransition(async () => {
+          const moved = values.email.toLowerCase() !== defaultValues?.email?.toLowerCase();
+
+          if (feedback(await updateUserAction(userId, values), moved ? t("savedAddress") : t("saved"))) {
+            form.reset(values);
+          }
+        })
+      )}
+    >
+      <div className="space-y-2">
+        <Label htmlFor={`${id}-first`}>{t("firstName")}</Label>
+        <Input
+          id={`${id}-first`}
+          maxLength={MAX_NAME}
+          {...form.register("firstName")}
+        />
+        <FormError message={errors.firstName?.message} />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={`${id}-last`}>{t("lastName")}</Label>
+        <Input
+          id={`${id}-last`}
+          maxLength={MAX_NAME}
+          {...form.register("lastName")}
+        />
+        <FormError message={errors.lastName?.message} />
+      </div>
+      <div className="space-y-2 sm:col-span-2">
+        <Label htmlFor={`${id}-email`}>{t("email")}</Label>
+        <Input
+          id={`${id}-email`}
+          type="email"
+          maxLength={MAX_NAME}
+          aria-describedby={`${id}-email-help`}
+          {...form.register("email")}
+        />
+        <p
+          id={`${id}-email-help`}
+          className="text-muted-foreground text-xs"
+        >
+          {t("emailHelp")}
+        </p>
+        <FormError message={errors.email?.message} />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={`${id}-language`}>{t("language")}</Label>
+        <NativeSelect
+          id={`${id}-language`}
+          className="w-full"
+          aria-describedby={`${id}-language-help`}
+          {...form.register("locale")}
+        >
+          {USER_LANGUAGES.map((language) => (
+            <NativeSelectOption
+              key={language}
+              value={language}
+            >
+              {t(`languages.${language}`)}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+        <p
+          id={`${id}-language-help`}
+          className="text-muted-foreground text-xs"
+        >
+          {t("languageHelp")}
+        </p>
+      </div>
+      <div className="sm:col-span-2">
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={pending}
+        >
+          {t("save")}
+        </Button>
+      </div>
     </form>
   );
 }

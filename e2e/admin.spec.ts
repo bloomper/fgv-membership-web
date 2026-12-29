@@ -63,7 +63,7 @@ test("the board's list of members shows the counts", async ({ page }) => {
 test("the members can be searched and filtered on the page", async ({ page }) => {
   await page.goto("/board/members?year=2026");
   await page.getByRole("searchbox", { name: /Sök namn/ }).fill("Nobody");
-  await expect(page.getByText("Inga träffar")).toBeVisible();
+  await expect(page.getByText("Ingen data hittades")).toBeVisible();
   await page.getByRole("button", { name: "Återställ", exact: true }).click();
   await expect(page.getByRole("link", { name: "Greta Test" }).first()).toBeVisible();
 });
@@ -76,6 +76,26 @@ test("an administrator finds a user and sees their access", async ({ page }) => 
   await expect(page.getByText("Åtkomst till applikationer")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Roll" })).toHaveValue("ADMIN");
   await expect(page.getByRole("option", { name: "Administratör" })).toBeAttached();
+});
+
+test("an administrator changes a user's address, which then has to be confirmed", async ({ page, mock }) => {
+  await page.goto("/admin/users/u1");
+  // The form takes over the fields once the page is hydrated
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Förnamn").fill("Gretchen");
+  await page.getByLabel("E-post", { exact: true }).fill("ny@example.org");
+  await page.getByLabel("Språk", { exact: true }).selectOption("en");
+  await page.getByRole("button", { name: "Spara" }).last().click();
+
+  await expect(page.getByText("Sparat. En länk för att bekräfta den nya adressen har skickats.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gretchen Test" })).toBeVisible();
+
+  const saved = (await mock.calls()).find((call) => String(call.query).includes("updateUser("));
+
+  expect(saved?.variables).toMatchObject({
+    id: "u1",
+    input: { firstName: "Gretchen", lastName: "Test", email: "ny@example.org", locale: "en" },
+  });
 });
 
 test("the other administration pages open", async ({ page }) => {

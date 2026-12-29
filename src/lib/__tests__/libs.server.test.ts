@@ -94,7 +94,7 @@ describe("the rest", () => {
     expect(await maintenance.getMaintenanceJobs()).toEqual([]);
     expect(await audit.getAuditLog(0, audit.AUDIT_PAGE_SIZE)).toEqual([]);
     expect(await payments.getWaitingRequests()).toEqual([]);
-    expect(await payments.getPaymentsThisYear()).toEqual([]);
+    expect(await payments.getRecordedPayments(2026)).toEqual([]);
     expect(await applications.getPendingApplications()).toEqual([]);
 
     await bank.importStatement("bf", "utdrag.csv", "a;b");

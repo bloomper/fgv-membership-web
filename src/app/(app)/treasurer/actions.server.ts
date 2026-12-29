@@ -10,8 +10,14 @@ import {
 } from "@/lib/bank/bank.server";
 import { type ActionResult, toActionResult } from "@/lib/graphql.server";
 import { matchSchema } from "@/lib/bank/schema";
-import { cancelPaymentRequest, recordPayment, undoPayment } from "@/lib/payments/payments.server";
-import { recordPaymentSchema } from "@/lib/payments/schema";
+import {
+  cancelPaymentRequest,
+  recordPayment,
+  recordRefund,
+  undoPayment,
+  undoRefund,
+} from "@/lib/payments/payments.server";
+import { recordPaymentSchema, refundSchema } from "@/lib/payments/schema";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyAction } from "@/utils/route.server";
 
@@ -55,6 +61,32 @@ export async function undoPaymentAction(id: string): Promise<ActionResult<null>>
       await undoPayment(id);
       revalidatePath("/treasurer/payments");
       revalidatePath("/treasurer/transactions");
+      return null;
+    })
+  );
+}
+
+/** Writes down that money was paid back; the API knows how much is left, so it checks the amount. */
+export async function recordRefundAction(
+  requestId: string,
+  input: z.input<ReturnType<typeof refundSchema>>
+): Promise<ActionResult<null>> {
+  return withPolicyAction(Policies.treasurer.requireTreasurer, () =>
+    toActionResult(async () => {
+      const values = refundSchema(Number.MAX_SAFE_INTEGER).parse(input);
+
+      await recordRefund({ requestId, ...values });
+      revalidatePath("/treasurer/payments");
+      return null;
+    })
+  );
+}
+
+export async function undoRefundAction(id: string): Promise<ActionResult<null>> {
+  return withPolicyAction(Policies.treasurer.requireTreasurer, () =>
+    toActionResult(async () => {
+      await undoRefund(id);
+      revalidatePath("/treasurer/payments");
       return null;
     })
   );

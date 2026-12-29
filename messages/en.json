@@ -1,6 +1,6 @@
 {
   "Meta": {
-    "title": "Membership",
+    "title": "Medlemskap",
     "description": "FGV's memberships and user accounts"
   },
   "Common": {
@@ -19,7 +19,7 @@
     "selected": "{count, plural, =1 {# selected} other {# selected}}",
     "reset": "Reset",
     "resetFilters": "Reset filters",
-    "noFilterMatchHeading": "No matches",
+    "noFilterMatchHeading": "No data found",
     "noFilterMatchDescription": "Try changing the filter or the search.",
     "rowsPerPage": "Rows per page",
     "pageOf": "Page {page} of {pages}",
@@ -58,7 +58,7 @@
     "empty": "No matches"
   },
   "Home": {
-    "title": "Membership",
+    "title": "Medlemskap",
     "intro": "See your membership and pay the membership fee. If you are on the board, you also manage the members here.",
     "welcome": "Welcome, {name}!",
     "manageUsers": "Manage users",
@@ -95,9 +95,12 @@
   "Verify": {
     "title": "Confirm email address",
     "explain": "Confirm your email address. You will then get an email where you choose a password.",
+    "explainAddress": "Confirm that this is your new email address. You log in with it and the same password as before.",
     "confirm": "Confirm",
     "done": "Thank you, your address is confirmed! You will now get an email where you choose a password. An administrator then gives you access, and you get an email when that is done.",
-    "invalid": "The link no longer works. If it has expired, you can create the account again."
+    "doneAddress": "Thank you, your new address is confirmed!",
+    "invalid": "The link no longer works. If it has expired, you can create the account again.",
+    "invalidAddress": "The link no longer works. Ask an administrator to send a new one."
   },
   "Roles": {
     "USER": "User",
@@ -138,6 +141,16 @@
     "notify": "Email the user about the change",
     "save": "Save",
     "account": "Account",
+    "details": "Details",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "language": "Language",
+    "languageHelp": "The language of the emails to the user.",
+    "languages": {
+      "sv": "Swedish",
+      "en": "English"
+    },
+    "emailHelp": "The user logs in with the address. A new address counts as unconfirmed until the user has opened the link that is emailed there.",
     "activate": "Activate",
     "deactivate": "Deactivate",
     "confirmDeactivate": "Deactivate the account and log the user out?",
@@ -150,6 +163,7 @@
     "confirmReject": "Delete the account?",
     "title": "Users",
     "saved": "Saved.",
+    "savedAddress": "Saved. A link to confirm the new address has been sent.",
     "done": "Done.",
     "newAccounts": "New accounts",
     "newAccountsHelp": "Accounts that have confirmed their email address and are waiting for approval. Open one to link it to a spexare and decide on a membership.",
@@ -329,18 +343,40 @@
     "confirmCancel": "Cancel the payment? Its memberships are cancelled too.",
     "paidSoFar": "{paid} kr paid, {left} kr left",
     "recorded": "Recorded this year",
-    "undoIntro": "A payment can be undone until the end of the year.",
+    "recordedYear": "Recorded {year}",
+    "year": "Year",
+    "undoIntro": "A payment can be undone until the end of the year it was recorded. After that it can be refunded.",
     "noneRecorded": "No payments have been recorded yet.",
     "fromBank": "from the bank",
     "undo": "Undo",
     "confirmUndo": "Undo the payment? It will be waiting for payment again.",
-    "exportPayments": "Export this year's payments (Excel)",
+    "confirmUndoBank": "Undo the payment? It will be waiting for payment again, and the incoming payment from the bank can be matched anew unless it is for other payments too.",
+    "exportPayments": "Export payments {year} (Excel)",
     "family": "Family membership",
     "familyIncomplete": "family members missing",
     "attachFamily": "Add family members",
     "recordedDone": "The payment has been recorded.",
     "cancelled": "The payment has been cancelled.",
     "undone": "The payment has been undone.",
+    "refund": "Refund",
+    "refundFor": "Refund {reference}",
+    "refundTitle": "Record a refund: {reference}",
+    "refundIntro": "Pay the money back in Swish or at the bank first. This only records that it is done.",
+    "refundAmount": "Amount to refund (kr)",
+    "refundLeft": "At most {left} kr.",
+    "refundEnds": "Memberships that end",
+    "refundEndsHint": "Choose none if only what was paid too much goes back.",
+    "refundAll": "The whole amount is paid back, so the membership ends.",
+    "refundNote": "Why?",
+    "refundSubmit": "Record refund",
+    "refundDone": "The refund has been recorded.",
+    "refunds": "Refunds",
+    "refundsIntro": "A refund can be undone until the end of the year it was recorded. The memberships that ended are then valid again.",
+    "noRefunds": "No refunds have been recorded.",
+    "ended": "Ended",
+    "endedNone": "No membership",
+    "confirmUndoRefund": "Undo the refund? The memberships that ended are then valid again.",
+    "refundUndone": "The refund has been undone.",
     "reference": "Reference",
     "who": "Who",
     "amountShort": "Amount",
@@ -438,7 +474,7 @@
     "errors": "The file could not be read, and nothing was imported:",
     "toTransactions": "To the incoming payments",
     "transactionsTitle": "Incoming payments to match",
-    "transactionsIntro": "Incoming payments that have not been linked to a payment. Link one to the payment or payments it is for (two members may have paid together), or dismiss it if it is not a membership fee.",
+    "transactionsIntro": "Incoming payments that have not been linked to a payment. Link one to the payment or payments it is for (two members may have paid together), or dismiss it if it is not a membership fee. If you undo a payment from the bank, the incoming payment comes back here.",
     "noTransactions": "No incoming payments are waiting to be matched.",
     "pickRequests": "Payments that are waiting",
     "reported": "reported as paid",
@@ -457,6 +493,7 @@
     "amount": "Amount",
     "payer": "Payer",
     "text": "Text",
+    "released": "The payment was undone {date}",
     "suggestions": "Suggestions",
     "suggestionCount": "{count, plural, one {# suggestion} other {# suggestions}}",
     "matchFor": "Match the incoming payment of {amount}",
@@ -546,6 +583,7 @@
     "emails": "Emails sent",
     "none": "None.",
     "paid": "{paid} kr paid",
+    "refunded": "{refunded} kr refunded",
     "requestStatus": {
       "OPEN": "Not paid",
       "REPORTED": "Reported as paid",
@@ -565,7 +603,7 @@
     "note": "Note",
     "grant": "Give membership",
     "sendLink": "Ask for payment",
-    "sendLinkIntro": "Choose what is to be paid. The member gets an email with a personal link to the payment.",
+    "sendLinkIntro": "Choose what is to be paid. The member gets an email with a personal link to the payment. An earlier unpaid payment for the same year is replaced.",
     "send": "Send",
     "sent": "Sent.",
     "notSent": "The payment was created, but no email could be sent. Is the email address missing?",
@@ -602,7 +640,7 @@
     "resetText": "Reset the text",
     "noFeeTitle": "No fee",
     "emailTitle": "The email",
-    "emailHint": "Change the subject and greeting if you like. The amount, reference and personal link are added for each recipient.",
+    "emailHint": "Change the subject and greeting if you like. The amount, reference and personal link are added for each recipient. Those who have chosen English get the email in English, but what you change is sent as you wrote it.",
     "nobodyToRemind": "There is nobody to remind for this year.",
     "withoutEmail": "{count, plural, =0 {Everyone has an email address.} one {# has no email address and is skipped.} other {# have no email address and are skipped.}}"
   },
@@ -677,7 +715,7 @@
       },
       "BANK_CLEANUP": {
         "title": "Incoming payment cleanup",
-        "description": "Removes unmatched incoming payments after 90 days, and the traces of dismissed ones after a year."
+        "description": "Removes incoming payments that have been unmatched for 90 days, and the traces of dismissed ones after a year."
       },
       "UNVERIFIED_REGISTRATIONS": {
         "title": "Unconfirmed accounts",
@@ -694,6 +732,10 @@
       "EXPIRED_PERSONAL_LINKS": {
         "title": "Expired personal links",
         "description": "Removes personal payment links that have expired."
+      },
+      "OLD_RECORDS": {
+        "title": "Old payments",
+        "description": "Removes for good payments, with their refunds and incoming payments, and changes to access seven years after the end of the year. The memberships stay."
       }
     },
     "failedBadge": "Failed",
@@ -742,6 +784,8 @@
       "PAYMENT_RECORDED": "Payment recorded",
       "PAYMENT_UNDONE": "Payment undone",
       "PAYMENT_WITHOUT_REQUEST": "Payment recorded afterwards",
+      "REFUND_RECORDED": "Refund recorded",
+      "REFUND_UNDONE": "Refund undone",
       "RENEWAL_REMINDERS": "Renewal reminders sent",
       "REQUEST_CANCELLED": "Payment cancelled",
       "REVIVAL_PAYMENT_REQUEST": "Payment from a revival",
@@ -749,6 +793,8 @@
       "STATEMENT_IMPORTED": "Statement imported",
       "TRANSACTION_DISMISSED": "Incoming payment dismissed",
       "TRANSACTION_MATCHED": "Incoming payment matched",
+      "TRANSACTION_RELEASED": "Incoming payment to match again",
+      "USER_EDITED": "User details changed",
       "WAIVER": "Free membership"
     }
   },
@@ -784,7 +830,7 @@
   },
   "About": {
     "title": "About",
-    "heading": "About Membership",
+    "heading": "About Medlemskap",
     "description": "Medlemskap is FGV's service for memberships and membership fees, and for user accounts in FGV's applications."
   },
   "Support": {
@@ -800,6 +846,7 @@
     "yearInvalid": "Enter a year between 1948 and 2200.",
     "dateInvalid": "Enter a valid date, YYYY-MM-DD.",
     "amountInvalid": "Enter an amount in whole kronor, at least 1.",
+    "refundTooMuch": "That is more than what is left to refund.",
     "columnInvalid": "Enter a whole number. Columns are counted from 1.",
     "delimiterInvalid": "Enter a single character.",
     "daysInvalid": "Enter a number of days between 1 and 60.",

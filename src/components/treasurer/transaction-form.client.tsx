@@ -12,16 +12,21 @@ import { dismissTransactionAction, matchTransactionAction } from "@/app/(app)/tr
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { type MatchValues, matchSchema } from "@/lib/bank/schema";
 
-/** Pick the request or requests the money was for; suggested ones are marked, and a single suggestion is ticked. */
+/**
+ * Pick the request or requests the money was for; suggested ones are marked, and a single suggestion is ticked,
+ * unless the transaction was matched before and that was undone: the suggestion may be the mistake.
+ */
 export function TransactionForm({
   id,
   options,
   suggested,
+  preselect = true,
   onDone,
 }: {
   id: string;
   options: ChecklistOption[];
   suggested: { id: string; why: string }[];
+  preselect?: boolean;
   onDone?: () => void;
 }) {
   const t = useTranslations("Bank");
@@ -29,7 +34,7 @@ export function TransactionForm({
   const [pending, startTransition] = useTransition();
   const form = useForm<MatchValues>({
     resolver: zodResolver(matchSchema),
-    defaultValues: { requestIds: suggested.length === 1 ? [suggested[0].id] : [] },
+    defaultValues: { requestIds: preselect && suggested.length === 1 ? [suggested[0].id] : [] },
   });
   const marked = options
     .map((option) => ({

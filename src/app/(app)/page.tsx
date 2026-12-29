@@ -8,7 +8,7 @@ import { GROUPS, MEMBERSHIP } from "@/utils/navigation";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /**
- * The start page: a card for each part of Medlemskap the user may open.
+ * The home page: a card for each part of Medlemskap the user may open.
  */
 export default async function HomePage() {
   return withPolicyPage(Policies.app.requireAccess, async ({ roles }) => {

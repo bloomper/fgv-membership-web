@@ -77,6 +77,8 @@ function reset() {
       },
     ],
     requests: [],
+    refunds: [],
+    user: { firstName: "Greta", lastName: "Test", email: USER.email, locale: "sv" },
     settings: {
       swishNumber: "123 456 78 90",
       bankgiro: "123-4567",
@@ -108,6 +110,7 @@ function request(id) {
       ...r,
       payee: payee(),
       paid: r.status === "MATCHED" ? r.amount : 0,
+      refunded: 0,
       spexareName: "Greta Test",
       family: r.family ?? false,
       familyNote: null,
@@ -201,7 +204,33 @@ function handleGraphql(raw, res, authorization) {
         note: null,
         transaction: false,
         externalReference: null,
+        requestId: r.id,
+        refundable:
+          r.amount - state.refunds.filter((f) => f.requestId === r.id).reduce((sum, refund) => sum + refund.amount, 0),
+        memberships: r.memberships.map((item) => ({ ...item, status: "PAID" })),
       }));
+  }
+  if (query.includes("recordRefund(")) {
+    const input = variables.input;
+    const r = state.requests.find((candidate) => candidate.id === input.requestId);
+    const refund = {
+      id: `refund-${state.refunds.length + 1}`,
+      requestId: r.id,
+      reference: r.reference,
+      spexareName: "Greta Test",
+      refundedOn: input.refundedOn,
+      amount: input.amount,
+      note: input.note,
+      ended: r.memberships.map((item) => ({ year: item.year, lifetime: item.lifetime })),
+    };
+
+    state.refunds.push(refund);
+    data.recordRefund = { id: refund.id };
+  } else if (query.includes("undoRefund(")) {
+    state.refunds = state.refunds.filter((refund) => refund.id !== variables.id);
+    data.undoRefund = true;
+  } else if (query.includes("refunds(")) {
+    data.refunds = state.refunds;
   }
   if (query.includes("allFeeLevels")) {
     data.allFeeLevels = state.fees;
@@ -281,7 +310,7 @@ function handleGraphql(raw, res, authorization) {
   }
   if (query.includes("unmatchedTransactions")) {
     data.unmatchedTransactions = [
-      { id: "tx-1", bookedOn: "2026-11-20", amount: 200, text: "FGV26ABCD", payer: "Greta Test" },
+      { id: "tx-1", bookedOn: "2026-11-20", amount: 200, text: "FGV26ABCD", payer: "Greta Test", releasedAt: null },
     ];
   }
   if (query.includes("transactionSuggestions")) {
@@ -334,7 +363,7 @@ function handleGraphql(raw, res, authorization) {
   }
   if (query.includes("defaultAccess(")) {
     data.defaultAccess = [
-      { clientId: "fgv-membership", name: "Membership", ladder: ["USER", "BOARD", "TREASURER", "ADMIN"], role: "USER" },
+      { clientId: "fgv-membership", name: "Medlemskap", ladder: ["USER", "BOARD", "TREASURER", "ADMIN"], role: "USER" },
     ];
   }
   if (query.includes("membershipApplications")) {
@@ -361,11 +390,14 @@ function handleGraphql(raw, res, authorization) {
   if (query.includes("spexareSearch")) {
     data.spexareSearch = [{ id: "sp-1", firstName: "Greta", lastName: "Test", email: "greta@example.org" }];
   }
-  if (query.includes("user(")) {
+  if (query.includes("updateUser(")) {
+    state.user = { ...state.user, ...variables.input };
+    data.updateUser = { emailVerified: variables.input.email === USER.email };
+  } else if (query.includes("user(")) {
     data.user = {
       id: "u1",
-      email: "greta@example.org",
-      displayName: "Greta Test",
+      ...state.user,
+      displayName: `${state.user.firstName} ${state.user.lastName}`,
       enabled: true,
       emailVerified: true,
       status: "ACTIVE",
@@ -374,7 +406,7 @@ function handleGraphql(raw, res, authorization) {
       access: [
         {
           clientId: "fgv-membership",
-          name: "Membership",
+          name: "Medlemskap",
           ladder: ["USER", "BOARD", "TREASURER", "ADMIN"],
           highest: "ADMIN",
           consistent: true,

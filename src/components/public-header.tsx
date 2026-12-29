@@ -3,7 +3,7 @@ import { LogoText } from "@bloomper/fgv-web-ui/shell/logo-text";
 import { ModeToggle } from "@bloomper/fgv-web-ui/shell/toggles";
 import { LanguageToggle } from "@bloomper/fgv-web-ui/shell/toggles";
 
-/** The header of the pages that have no sidebar: the start page for visitors, registration and personal payment links. */
+/** The header of the pages that have no sidebar: the home page for visitors, registration and personal payment links. */
 export function PublicHeader() {
   return (
     <header className="px-4 py-2">

@@ -14,6 +14,7 @@ import {
   sendSetPasswordEmail,
   setApplicationAccess,
   setUserEnabled,
+  updateUser,
 } from "@/lib/users/users.server";
 import {
   accessSchema,
@@ -22,6 +23,7 @@ import {
   rejectSchema,
   type UserAction,
   userActionSchema,
+  userDetailsSchema,
 } from "@/lib/users/schema";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyAction } from "@/utils/route.server";
@@ -43,6 +45,20 @@ export async function setAccessAction(
       const values = accessSchema.parse(input);
 
       await setApplicationAccess(userId, values.clientId, values.role || null, values.notify);
+      refresh(userId);
+      return null;
+    })
+  );
+}
+
+/** Changes the user's name, address and language; a new address is unverified until its owner confirms it. */
+export async function updateUserAction(
+  userId: string,
+  input: z.input<typeof userDetailsSchema>
+): Promise<ActionResult<null>> {
+  return withPolicyAction(Policies.admin.requireAdmin, () =>
+    toActionResult(async () => {
+      await updateUser(userId, userDetailsSchema.parse(input));
       refresh(userId);
       return null;
     })
