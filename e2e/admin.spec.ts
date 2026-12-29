@@ -63,7 +63,7 @@ test("the board's list of members shows the counts", async ({ page }) => {
 test("the members can be searched and filtered on the page", async ({ page }) => {
   await page.goto("/board/members?year=2026");
   await page.getByRole("searchbox", { name: /Sök namn/ }).fill("Nobody");
-  await expect(page.getByText("Inga träffar")).toBeVisible();
+  await expect(page.getByText("Ingen data hittades")).toBeVisible();
   await page.getByRole("button", { name: "Återställ", exact: true }).click();
   await expect(page.getByRole("link", { name: "Greta Test" }).first()).toBeVisible();
 });

@@ -334,7 +334,7 @@ function handleGraphql(raw, res, authorization) {
   }
   if (query.includes("defaultAccess(")) {
     data.defaultAccess = [
-      { clientId: "fgv-membership", name: "Membership", ladder: ["USER", "BOARD", "TREASURER", "ADMIN"], role: "USER" },
+      { clientId: "fgv-membership", name: "Medlemskap", ladder: ["USER", "BOARD", "TREASURER", "ADMIN"], role: "USER" },
     ];
   }
   if (query.includes("membershipApplications")) {
@@ -374,7 +374,7 @@ function handleGraphql(raw, res, authorization) {
       access: [
         {
           clientId: "fgv-membership",
-          name: "Membership",
+          name: "Medlemskap",
           ladder: ["USER", "BOARD", "TREASURER", "ADMIN"],
           highest: "ADMIN",
           consistent: true,

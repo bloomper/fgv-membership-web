@@ -19,7 +19,7 @@
     "selected": "{count, plural, =1 {# vald} other {# valda}}",
     "reset": "Återställ",
     "resetFilters": "Återställ filter",
-    "noFilterMatchHeading": "Inga träffar",
+    "noFilterMatchHeading": "Ingen data hittades",
     "noFilterMatchDescription": "Prova att ändra filtret eller sökningen.",
     "rowsPerPage": "Rader per sida",
     "pageOf": "Sida {page} av {pages}",

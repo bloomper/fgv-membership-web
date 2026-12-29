@@ -242,13 +242,13 @@ describe("access forms", () => {
       <DefaultForm
         profile="MEMBER"
         clientId="fgv-membership"
-        name="Membership"
+        name="Medlemskap"
         ladder={["USER", "BOARD"]}
         role="USER"
       />
     );
 
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Membership" }), "");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Medlemskap" }), "");
     await userEvent.click(screen.getByRole("button", { name: "save" }));
 
     await waitFor(() =>

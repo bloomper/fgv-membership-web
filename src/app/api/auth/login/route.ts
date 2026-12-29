@@ -8,10 +8,10 @@ import { normalizeTheme, returnPath, SSO_CHECKED_COOKIE } from "@/utils/auth";
 
 /**
  * Starts signing in with Keycloak, showing its pages in the user's language and theme. With `silent=1`, which the app
- * switcher of the other FGV applications and the start page use, it only asks Keycloak whether the user is already
+ * switcher of the other FGV applications and the home page use, it only asks Keycloak whether the user is already
  * logged in to another FGV application (`prompt=none`), and remembers for a minute that it asked, so a visitor without
- * a Keycloak session gets the start page instead of a redirect loop. Someone already logged in here goes straight in;
- * a session whose access token can no longer be had (the Keycloak session has ended) does not count, or the start page,
+ * a Keycloak session gets the home page instead of a redirect loop. Someone already logged in here goes straight in;
+ * a session whose access token can no longer be had (the Keycloak session has ended) does not count, or the home page,
  * which treats it as logged out, and this route would send each other back and forth.
  * Either way it comes back to `returnTo`, the page that was opened.
  */

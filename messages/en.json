@@ -1,6 +1,6 @@
 {
   "Meta": {
-    "title": "Membership",
+    "title": "Medlemskap",
     "description": "FGV's memberships and user accounts"
   },
   "Common": {
@@ -19,7 +19,7 @@
     "selected": "{count, plural, =1 {# selected} other {# selected}}",
     "reset": "Reset",
     "resetFilters": "Reset filters",
-    "noFilterMatchHeading": "No matches",
+    "noFilterMatchHeading": "No data found",
     "noFilterMatchDescription": "Try changing the filter or the search.",
     "rowsPerPage": "Rows per page",
     "pageOf": "Page {page} of {pages}",
@@ -58,7 +58,7 @@
     "empty": "No matches"
   },
   "Home": {
-    "title": "Membership",
+    "title": "Medlemskap",
     "intro": "See your membership and pay the membership fee. If you are on the board, you also manage the members here.",
     "welcome": "Welcome, {name}!",
     "manageUsers": "Manage users",
@@ -784,7 +784,7 @@
   },
   "About": {
     "title": "About",
-    "heading": "About Membership",
+    "heading": "About Medlemskap",
     "description": "Medlemskap is FGV's service for memberships and membership fees, and for user accounts in FGV's applications."
   },
   "Support": {

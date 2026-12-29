@@ -50,13 +50,13 @@ comes from `.nvmrc`.
 
 ## Structure
 
-- `src/app/(app)/` — the pages that need a login, with the sidebar. `(app)/layout.tsx` shows a start page for visitors
+- `src/app/(app)/` — the pages that need a login, with the sidebar. `(app)/layout.tsx` shows a home page for visitors
   and redirects someone without a role on Medlemskap to `/no-access`. Sections: `/membership` (a person's own
   membership and paying), `/board/*`, `/treasurer/*` and `/admin/*`.
 - `src/app/(public)/` — the pages anyone can open, with a header only: `/register`, `/register/verify` and
   `/pay/[token]` (a personal payment link: the token in the address is the credential, and the API is called without
   a token).
-- `src/utils/navigation.ts` — the menu, once, for the sidebar, the command palette and the start page.
+- `src/utils/navigation.ts` — the menu, once, for the sidebar, the command palette and the home page.
 - `src/lib/<area>/<area>.server.ts` — GraphQL documents and calls; `schema.ts` — the Zod schema of the area's forms.
 - `src/components/<area>/*.client.tsx` — the forms and tables of an area; the shadcn components come from
   `@bloomper/fgv-web-ui/ui/*`.
