@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_NAME } from "@/lib/register/schema";
 
 export const MAX_REJECT_MESSAGE = 500;
 
@@ -17,6 +18,18 @@ export const rejectSchema = z.object({
 });
 
 export type RejectValues = z.infer<typeof rejectSchema>;
+
+export const USER_LANGUAGES = ["sv", "en"] as const;
+
+/** A user's name, email address (also the username) and language. */
+export const userDetailsSchema = z.object({
+  firstName: z.string().trim().min(1, "required").max(MAX_NAME, "tooLong"),
+  lastName: z.string().trim().min(1, "required").max(MAX_NAME, "tooLong"),
+  email: z.string().trim().pipe(z.email("emailInvalid").max(MAX_NAME, "tooLong")),
+  locale: z.enum(USER_LANGUAGES),
+});
+
+export type UserDetailsValues = z.infer<typeof userDetailsSchema>;
 
 export const userActionSchema = z.enum([
   "activate",

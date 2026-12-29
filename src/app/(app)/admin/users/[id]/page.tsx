@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { ApproveForm } from "@/components/admin/approve-form.client";
-import { AccessForm, ExemptForm, RejectForm, UserActionButton } from "@/components/admin/user-controls.client";
+import { AccessForm, ExemptForm, RejectForm, UserActionButton, UserDetailsForm } from "@/components/admin/user-controls.client";
 import { getFeeLevels } from "@/lib/membership/membership.server";
 import { GraphQLRequestError } from "@/lib/graphql.server";
 import { getUser, listNewAccounts } from "@/lib/users/users.server";
@@ -29,7 +29,10 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
       notFound();
     }
 
-    const pending = user.status === "PENDING" || user.status === "UNVERIFIED";
+    // An approved account whose new address is not confirmed yet is unverified too, but it is not up for approval
+    const pending =
+      user.status === "PENDING" ||
+      (user.status === "UNVERIFIED" && !user.access.some((access) => access.highest));
     const approvable = user.status === "PENDING" && user.emailVerified;
     const [waiting, fees, locale] = approvable
       ? await Promise.all([
@@ -152,6 +155,19 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
               label={t("sendPasswordReset")}
             />
           </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">{t("details")}</h2>
+          <UserDetailsForm
+            userId={user.id}
+            details={{
+              firstName: user.firstName ?? "",
+              lastName: user.lastName ?? "",
+              email: user.email ?? "",
+              locale: user.locale?.startsWith("en") ? "en" : "sv",
+            }}
+          />
         </section>
 
         {!pending && (

@@ -66,8 +66,9 @@ type Documents = {
     "\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients paymentDeadline warningDays } }\n": typeof types.SettingsDocument,
     "\n    mutation SaveSettings($input: SettingsInput!) { saveSettings(input: $input) { reminderDays } }\n": typeof types.SaveSettingsDocument,
     "\n    query Users($search: String, $status: UserStatus, $first: Int, $max: Int) {\n        users(search: $search, status: $status, first: $first, max: $max) {\n            total\n            items { id email displayName status createdAt }\n        }\n    }\n": typeof types.UsersDocument,
-    "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n": typeof types.UserDocument,
+    "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email firstName lastName displayName locale enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n": typeof types.UserDocument,
     "\n    mutation SetUserEnabled($id: ID!, $enabled: Boolean!) { setUserEnabled(id: $id, enabled: $enabled) { id } }\n": typeof types.SetUserEnabledDocument,
+    "\n    mutation UpdateUser($id: ID!, $input: UserInput!) { updateUser(id: $id, input: $input) { emailVerified } }\n": typeof types.UpdateUserDocument,
     "\n    mutation SetApplicationAccess($userId: ID!, $clientId: String!, $role: String, $notify: Boolean) {\n        setApplicationAccess(userId: $userId, clientId: $clientId, role: $role, notify: $notify) { clientId }\n    }\n": typeof types.SetApplicationAccessDocument,
     "\n    mutation RejectUser($id: ID!, $message: String, $notify: Boolean) { rejectUser(id: $id, message: $message, notify: $notify) }\n": typeof types.RejectUserDocument,
     "\n    query NewAccounts {\n        newAccounts { waiting spexareId user { id email displayName createdAt registrationMessage } }\n    }\n": typeof types.NewAccountsDocument,
@@ -132,8 +133,9 @@ const documents: Documents = {
     "\n    query Settings { settings { swishNumber bankgiro bankAccount payeeName reminderDays recipients paymentDeadline warningDays } }\n": types.SettingsDocument,
     "\n    mutation SaveSettings($input: SettingsInput!) { saveSettings(input: $input) { reminderDays } }\n": types.SaveSettingsDocument,
     "\n    query Users($search: String, $status: UserStatus, $first: Int, $max: Int) {\n        users(search: $search, status: $status, first: $first, max: $max) {\n            total\n            items { id email displayName status createdAt }\n        }\n    }\n": types.UsersDocument,
-    "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n": types.UserDocument,
+    "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email firstName lastName displayName locale enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n": types.UserDocument,
     "\n    mutation SetUserEnabled($id: ID!, $enabled: Boolean!) { setUserEnabled(id: $id, enabled: $enabled) { id } }\n": types.SetUserEnabledDocument,
+    "\n    mutation UpdateUser($id: ID!, $input: UserInput!) { updateUser(id: $id, input: $input) { emailVerified } }\n": types.UpdateUserDocument,
     "\n    mutation SetApplicationAccess($userId: ID!, $clientId: String!, $role: String, $notify: Boolean) {\n        setApplicationAccess(userId: $userId, clientId: $clientId, role: $role, notify: $notify) { clientId }\n    }\n": types.SetApplicationAccessDocument,
     "\n    mutation RejectUser($id: ID!, $message: String, $notify: Boolean) { rejectUser(id: $id, message: $message, notify: $notify) }\n": types.RejectUserDocument,
     "\n    query NewAccounts {\n        newAccounts { waiting spexareId user { id email displayName createdAt registrationMessage } }\n    }\n": types.NewAccountsDocument,
@@ -371,11 +373,15 @@ export function graphql(source: "\n    query Users($search: String, $status: Use
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n"): (typeof documents)["\n    query User($id: ID!) {\n        user(id: $id) {\n            id email displayName enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n"];
+export function graphql(source: "\n    query User($id: ID!) {\n        user(id: $id) {\n            id email firstName lastName displayName locale enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n"): (typeof documents)["\n    query User($id: ID!) {\n        user(id: $id) {\n            id email firstName lastName displayName locale enabled emailVerified status createdAt registrationMessage\n            exempt exemptUntil exemptNote\n            access { clientId name ladder highest consistent }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    mutation SetUserEnabled($id: ID!, $enabled: Boolean!) { setUserEnabled(id: $id, enabled: $enabled) { id } }\n"): (typeof documents)["\n    mutation SetUserEnabled($id: ID!, $enabled: Boolean!) { setUserEnabled(id: $id, enabled: $enabled) { id } }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation UpdateUser($id: ID!, $input: UserInput!) { updateUser(id: $id, input: $input) { emailVerified } }\n"): (typeof documents)["\n    mutation UpdateUser($id: ID!, $input: UserInput!) { updateUser(id: $id, input: $input) { emailVerified } }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

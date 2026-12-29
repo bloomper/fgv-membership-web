@@ -95,9 +95,12 @@
   "Verify": {
     "title": "Confirm email address",
     "explain": "Confirm your email address. You will then get an email where you choose a password.",
+    "explainAddress": "Confirm that this is your new email address. You log in with it and the same password as before.",
     "confirm": "Confirm",
     "done": "Thank you, your address is confirmed! You will now get an email where you choose a password. An administrator then gives you access, and you get an email when that is done.",
-    "invalid": "The link no longer works. If it has expired, you can create the account again."
+    "doneAddress": "Thank you, your new address is confirmed!",
+    "invalid": "The link no longer works. If it has expired, you can create the account again.",
+    "invalidAddress": "The link no longer works. Ask an administrator to send a new one."
   },
   "Roles": {
     "USER": "User",
@@ -138,6 +141,16 @@
     "notify": "Email the user about the change",
     "save": "Save",
     "account": "Account",
+    "details": "Details",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "language": "Language",
+    "languageHelp": "The language of the emails to the user.",
+    "languages": {
+      "sv": "Swedish",
+      "en": "English"
+    },
+    "emailHelp": "The user logs in with the address. A new address counts as unconfirmed until the user has opened the link that is emailed there.",
     "activate": "Activate",
     "deactivate": "Deactivate",
     "confirmDeactivate": "Deactivate the account and log the user out?",
@@ -150,6 +163,7 @@
     "confirmReject": "Delete the account?",
     "title": "Users",
     "saved": "Saved.",
+    "savedAddress": "Saved. A link to confirm the new address has been sent.",
     "done": "Done.",
     "newAccounts": "New accounts",
     "newAccountsHelp": "Accounts that have confirmed their email address and are waiting for approval. Open one to link it to a spexare and decide on a membership.",
@@ -624,7 +638,7 @@
     "resetText": "Reset the text",
     "noFeeTitle": "No fee",
     "emailTitle": "The email",
-    "emailHint": "Change the subject and greeting if you like. The amount, reference and personal link are added for each recipient.",
+    "emailHint": "Change the subject and greeting if you like. The amount, reference and personal link are added for each recipient. Those who have chosen English get the email in English, but what you change is sent as you wrote it.",
     "nobodyToRemind": "There is nobody to remind for this year.",
     "withoutEmail": "{count, plural, =0 {Everyone has an email address.} one {# has no email address and is skipped.} other {# have no email address and are skipped.}}"
   },
@@ -716,6 +730,10 @@
       "EXPIRED_PERSONAL_LINKS": {
         "title": "Expired personal links",
         "description": "Removes personal payment links that have expired."
+      },
+      "OLD_RECORDS": {
+        "title": "Old payments",
+        "description": "Removes for good payments, with their refunds and incoming payments, and changes to access seven years after the end of the year. The memberships stay."
       }
     },
     "failedBadge": "Failed",
@@ -773,6 +791,7 @@
       "STATEMENT_IMPORTED": "Statement imported",
       "TRANSACTION_DISMISSED": "Incoming payment dismissed",
       "TRANSACTION_MATCHED": "Incoming payment matched",
+      "USER_EDITED": "User details changed",
       "WAIVER": "Free membership"
     }
   },

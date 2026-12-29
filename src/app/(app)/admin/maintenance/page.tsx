@@ -14,6 +14,7 @@ const JOBS = [
   "APPLICATION_CLEANUP",
   "ACCOUNTS_FOLLOW_PAYMENT",
   "EXPIRED_PERSONAL_LINKS",
+  "OLD_RECORDS",
 ] as const;
 
 type KnownJob = (typeof JOBS)[number];

@@ -78,6 +78,26 @@ test("an administrator finds a user and sees their access", async ({ page }) => 
   await expect(page.getByRole("option", { name: "Administratör" })).toBeAttached();
 });
 
+test("an administrator changes a user's address, which then has to be confirmed", async ({ page, mock }) => {
+  await page.goto("/admin/users/u1");
+  // The form takes over the fields once the page is hydrated
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Förnamn").fill("Gretchen");
+  await page.getByLabel("E-post", { exact: true }).fill("ny@example.org");
+  await page.getByLabel("Språk", { exact: true }).selectOption("en");
+  await page.getByRole("button", { name: "Spara" }).last().click();
+
+  await expect(page.getByText("Sparat. En länk för att bekräfta den nya adressen har skickats.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gretchen Test" })).toBeVisible();
+
+  const saved = (await mock.calls()).find((call) => String(call.query).includes("updateUser("));
+
+  expect(saved?.variables).toMatchObject({
+    id: "u1",
+    input: { firstName: "Gretchen", lastName: "Test", email: "ny@example.org", locale: "en" },
+  });
+});
+
 test("the other administration pages open", async ({ page }) => {
   for (const [path, heading] of [
     ["/admin/defaults", "Standardbehörighet"],

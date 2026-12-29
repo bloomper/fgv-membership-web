@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { toast } from "sonner";
 import { FeeForm } from "@/components/admin/fee-form.client";
 import { FeesOverview } from "@/components/admin/fees-overview.client";
 import { SettingsForm } from "@/components/admin/settings-form.client";
 import { DefaultForm } from "@/components/admin/default-form.client";
-import { AccessForm } from "@/components/admin/user-controls.client";
+import { AccessForm, UserDetailsForm } from "@/components/admin/user-controls.client";
 import { ConfirmButton } from "@bloomper/fgv-web-ui/shell/confirm-button";
 import { Checklist } from "@/components/checklist.client";
 
@@ -16,6 +17,7 @@ const retireYearAction = vi.hoisted(() => vi.fn());
 const saveSettingsAction = vi.hoisted(() => vi.fn());
 const setDefaultAccessAction = vi.hoisted(() => vi.fn());
 const setAccessAction = vi.hoisted(() => vi.fn());
+const updateUserAction = vi.hoisted(() => vi.fn());
 
 vi.mock("@/app/(app)/admin/fees/actions.server", () => ({
   saveFeeAction,
@@ -27,6 +29,7 @@ vi.mock("@/app/(app)/admin/settings/actions.server", () => ({ saveSettingsAction
 vi.mock("@/app/(app)/admin/defaults/actions.server", () => ({ setDefaultAccessAction }));
 vi.mock("@/app/(app)/admin/users/actions.server", () => ({
   setAccessAction,
+  updateUserAction,
   rejectUserAction: vi.fn(),
   userAction: vi.fn(),
   setExemptAction: vi.fn(),
@@ -319,5 +322,53 @@ describe("Checklist", () => {
 
     expect(onChange).toHaveBeenCalledWith(["a", "b"]);
     expect(screen.getByText("tips")).toBeInTheDocument();
+  });
+});
+
+describe("UserDetailsForm", () => {
+  const details = { firstName: "Greta", lastName: "Test", email: "greta@example.org", locale: "sv" as const };
+  const form = () =>
+    render(
+      <UserDetailsForm
+        userId="u1"
+        details={details}
+      />
+    );
+
+  it("saves the name and the language, and says nothing of the address", async () => {
+    updateUserAction.mockResolvedValue({ ok: true, data: null });
+    form();
+
+    await userEvent.clear(screen.getByLabelText("firstName"));
+    await userEvent.type(screen.getByLabelText("firstName"), "Gretchen");
+    await userEvent.selectOptions(screen.getByLabelText("language"), "en");
+    await userEvent.click(screen.getByRole("button", { name: "save" }));
+
+    await waitFor(() =>
+      expect(updateUserAction).toHaveBeenCalledWith("u1", { ...details, firstName: "Gretchen", locale: "en" })
+    );
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("saved"));
+  });
+
+  it("says that a new address has to be confirmed", async () => {
+    updateUserAction.mockResolvedValue({ ok: true, data: null });
+    form();
+
+    await userEvent.clear(screen.getByLabelText("email"));
+    await userEvent.type(screen.getByLabelText("email"), "ny@example.org");
+    await userEvent.click(screen.getByRole("button", { name: "save" }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("savedAddress"));
+  });
+
+  it("keeps an address that is not one from being sent", async () => {
+    form();
+
+    await userEvent.clear(screen.getByLabelText("email"));
+    await userEvent.type(screen.getByLabelText("email"), "inte en adress");
+    await userEvent.click(screen.getByRole("button", { name: "save" }));
+
+    expect(await screen.findByText("emailInvalid")).toBeInTheDocument();
+    expect(updateUserAction).not.toHaveBeenCalled();
   });
 });

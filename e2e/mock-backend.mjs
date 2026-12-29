@@ -78,6 +78,7 @@ function reset() {
     ],
     requests: [],
     refunds: [],
+    user: { firstName: "Greta", lastName: "Test", email: USER.email, locale: "sv" },
     settings: {
       swishNumber: "123 456 78 90",
       bankgiro: "123-4567",
@@ -389,11 +390,14 @@ function handleGraphql(raw, res, authorization) {
   if (query.includes("spexareSearch")) {
     data.spexareSearch = [{ id: "sp-1", firstName: "Greta", lastName: "Test", email: "greta@example.org" }];
   }
-  if (query.includes("user(")) {
+  if (query.includes("updateUser(")) {
+    state.user = { ...state.user, ...variables.input };
+    data.updateUser = { emailVerified: variables.input.email === USER.email };
+  } else if (query.includes("user(")) {
     data.user = {
       id: "u1",
-      email: "greta@example.org",
-      displayName: "Greta Test",
+      ...state.user,
+      displayName: `${state.user.firstName} ${state.user.lastName}`,
       enabled: true,
       emailVerified: true,
       status: "ACTIVE",

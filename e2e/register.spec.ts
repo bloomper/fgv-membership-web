@@ -26,3 +26,10 @@ test("registering sends the details to the API and says to check the email", asy
   });
   await context.close();
 });
+
+test("a link to a new address asks to confirm just that, without a password to choose", async ({ page }) => {
+  await page.goto(`/register/verify?token=${"x".repeat(43)}&change=true`);
+
+  await expect(page.getByText(/Bekräfta att det här är din nya e-postadress/)).toBeVisible();
+  await expect(page.getByText(/väljer lösenord/)).toHaveCount(0);
+});

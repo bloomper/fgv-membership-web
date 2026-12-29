@@ -1,7 +1,7 @@
 import "server-only";
 
 import { graphql } from "@/gql";
-import type { ApproveAccountInput, UserStatus } from "@/gql/graphql";
+import type { ApproveAccountInput, UserInput, UserStatus } from "@/gql/graphql";
 import { runMutation, runQuery } from "@/lib/graphql.server";
 
 // The accounts of FGV's applications (admin.graphqls), which an administrator keeps.
@@ -20,7 +20,7 @@ const UsersQuery = graphql(`
 const UserQuery = graphql(`
     query User($id: ID!) {
         user(id: $id) {
-            id email displayName enabled emailVerified status createdAt registrationMessage
+            id email firstName lastName displayName locale enabled emailVerified status createdAt registrationMessage
             exempt exemptUntil exemptNote
             access { clientId name ladder highest consistent }
         }
@@ -29,6 +29,10 @@ const UserQuery = graphql(`
 
 const SetUserEnabledMutation = graphql(`
     mutation SetUserEnabled($id: ID!, $enabled: Boolean!) { setUserEnabled(id: $id, enabled: $enabled) { id } }
+`);
+
+const UpdateUserMutation = graphql(`
+    mutation UpdateUser($id: ID!, $input: UserInput!) { updateUser(id: $id, input: $input) { emailVerified } }
 `);
 
 const SetApplicationAccessMutation = graphql(`
@@ -91,6 +95,10 @@ export async function getUser(id: string) {
 
 export async function setUserEnabled(id: string, enabled: boolean) {
   await runMutation(SetUserEnabledMutation, { id, enabled });
+}
+
+export async function updateUser(id: string, input: UserInput) {
+  return (await runMutation(UpdateUserMutation, { id, input }))?.updateUser;
 }
 
 export async function setApplicationAccess(userId: string, clientId: string, role: string | null, notify: boolean) {
