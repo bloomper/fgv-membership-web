@@ -350,6 +350,7 @@
     "fromBank": "from the bank",
     "undo": "Undo",
     "confirmUndo": "Undo the payment? It will be waiting for payment again.",
+    "confirmUndoBank": "Undo the payment? It will be waiting for payment again, and the incoming payment from the bank can be matched anew unless it is for other payments too.",
     "exportPayments": "Export payments {year} (Excel)",
     "family": "Family membership",
     "familyIncomplete": "family members missing",
@@ -473,7 +474,7 @@
     "errors": "The file could not be read, and nothing was imported:",
     "toTransactions": "To the incoming payments",
     "transactionsTitle": "Incoming payments to match",
-    "transactionsIntro": "Incoming payments that have not been linked to a payment. Link one to the payment or payments it is for (two members may have paid together), or dismiss it if it is not a membership fee.",
+    "transactionsIntro": "Incoming payments that have not been linked to a payment. Link one to the payment or payments it is for (two members may have paid together), or dismiss it if it is not a membership fee. If you undo a payment from the bank, the incoming payment comes back here.",
     "noTransactions": "No incoming payments are waiting to be matched.",
     "pickRequests": "Payments that are waiting",
     "reported": "reported as paid",
@@ -492,6 +493,7 @@
     "amount": "Amount",
     "payer": "Payer",
     "text": "Text",
+    "released": "The payment was undone {date}",
     "suggestions": "Suggestions",
     "suggestionCount": "{count, plural, one {# suggestion} other {# suggestions}}",
     "matchFor": "Match the incoming payment of {amount}",
@@ -713,7 +715,7 @@
       },
       "BANK_CLEANUP": {
         "title": "Incoming payment cleanup",
-        "description": "Removes unmatched incoming payments after 90 days, and the traces of dismissed ones after a year."
+        "description": "Removes incoming payments that have been unmatched for 90 days, and the traces of dismissed ones after a year."
       },
       "UNVERIFIED_REGISTRATIONS": {
         "title": "Unconfirmed accounts",
@@ -791,6 +793,7 @@
       "STATEMENT_IMPORTED": "Statement imported",
       "TRANSACTION_DISMISSED": "Incoming payment dismissed",
       "TRANSACTION_MATCHED": "Incoming payment matched",
+      "TRANSACTION_RELEASED": "Incoming payment to match again",
       "USER_EDITED": "User details changed",
       "WAIVER": "Free membership"
     }

@@ -2,12 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type RecordedRow, RecordedTable, RefundsTable, WaitingTable, type WaitingRow } from "@/components/treasurer/payments-tables.client";
+import { TransactionsTable } from "@/components/treasurer/transactions-tables.client";
 
 const recordPaymentAction = vi.hoisted(() => vi.fn());
 const cancelRequestAction = vi.hoisted(() => vi.fn());
 const undoPaymentAction = vi.hoisted(() => vi.fn());
 const recordRefundAction = vi.hoisted(() => vi.fn());
 const undoRefundAction = vi.hoisted(() => vi.fn());
+const matchTransactionAction = vi.hoisted(() => vi.fn());
+const dismissTransactionAction = vi.hoisted(() => vi.fn());
 
 vi.mock("@/app/(app)/treasurer/actions.server", () => ({
   recordPaymentAction,
@@ -15,6 +18,8 @@ vi.mock("@/app/(app)/treasurer/actions.server", () => ({
   undoPaymentAction,
   recordRefundAction,
   undoRefundAction,
+  matchTransactionAction,
+  dismissTransactionAction,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -198,7 +203,12 @@ describe("RecordedTable", () => {
     render(table(recorded.slice(0, 1)));
 
     await userEvent.click(screen.getByRole("button", { name: "undo" }));
-    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "confirm" }));
+
+    const question = await screen.findByRole("alertdialog");
+
+    // This one came from the bank, so its transaction can be matched again
+    expect(within(question).getByText("confirmUndoBank")).toBeInTheDocument();
+    await userEvent.click(within(question).getByRole("button", { name: "confirm" }));
 
     await waitFor(() => expect(undoPaymentAction).toHaveBeenCalledWith("p1"));
   });
@@ -317,5 +327,44 @@ describe("RefundsTable", () => {
     );
 
     expect(screen.queryByRole("button", { name: "undo" })).not.toBeInTheDocument();
+  });
+});
+
+describe("TransactionsTable", () => {
+  const options = [{ id: "r1", label: "FGV26ABCD" }];
+  const transaction = {
+    id: "t1",
+    bookedOn: "2026-11-20",
+    amount: 200,
+    payer: "Greta Test",
+    text: "Medlemsavgift",
+    releasedAt: null,
+    suggested: [{ id: "r1", why: "NAME" }],
+  };
+
+  it("ticks a single suggestion for a transaction that is new", async () => {
+    render(
+      <TransactionsTable
+        rows={[transaction]}
+        options={options}
+      />
+    );
+
+    expect(screen.queryByText(/released/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /matchFor/ }));
+    expect(within(await screen.findByRole("dialog")).getByRole("checkbox")).toBeChecked();
+  });
+
+  it("says when the payment was undone, and leaves the choice open", async () => {
+    render(
+      <TransactionsTable
+        rows={[{ ...transaction, releasedAt: "2026-12-01T10:00:00Z" }]}
+        options={options}
+      />
+    );
+
+    expect(screen.getByText(/released.*2026-12-01/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /matchFor/ }));
+    expect(within(await screen.findByRole("dialog")).getByRole("checkbox")).not.toBeChecked();
   });
 });

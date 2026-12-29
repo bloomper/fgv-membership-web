@@ -20,7 +20,7 @@ type Documents = {
     "\n    query AuditLog($first: Int, $max: Int, $action: String, $actor: ID, $from: String, $to: String, $q: String) {\n        auditLog(first: $first, max: $max, action: $action, actor: $actor, from: $from, to: $to, q: $q) {\n            at actor actorName action subject detail\n        }\n    }\n": typeof types.AuditLogDocument,
     "\n    query AuditChoices { auditActions auditActors { id name } }\n": typeof types.AuditChoicesDocument,
     "\n    query BankFormats {\n        bankFormats { id name charset delimiter headerLines dateColumn amountColumn textColumn payerColumn dateFormat decimalComma }\n    }\n": typeof types.BankFormatsDocument,
-    "\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer }\n    }\n": typeof types.UnmatchedTransactionsDocument,
+    "\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer releasedAt }\n    }\n": typeof types.UnmatchedTransactionsDocument,
     "\n    query TransactionSuggestions($id: ID!) { transactionSuggestions(id: $id) { requestId why } }\n": typeof types.TransactionSuggestionsDocument,
     "\n    mutation ImportStatement($formatId: ID!, $fileName: String!, $content: String!) {\n        importStatement(formatId: $formatId, fileName: $fileName, content: $content) { read added duplicates outgoing matched errors }\n    }\n": typeof types.ImportStatementDocument,
     "\n    mutation MatchTransaction($id: ID!, $requestIds: [ID!]!) { matchTransaction(id: $id, requestIds: $requestIds) { id } }\n": typeof types.MatchTransactionDocument,
@@ -87,7 +87,7 @@ const documents: Documents = {
     "\n    query AuditLog($first: Int, $max: Int, $action: String, $actor: ID, $from: String, $to: String, $q: String) {\n        auditLog(first: $first, max: $max, action: $action, actor: $actor, from: $from, to: $to, q: $q) {\n            at actor actorName action subject detail\n        }\n    }\n": types.AuditLogDocument,
     "\n    query AuditChoices { auditActions auditActors { id name } }\n": types.AuditChoicesDocument,
     "\n    query BankFormats {\n        bankFormats { id name charset delimiter headerLines dateColumn amountColumn textColumn payerColumn dateFormat decimalComma }\n    }\n": types.BankFormatsDocument,
-    "\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer }\n    }\n": types.UnmatchedTransactionsDocument,
+    "\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer releasedAt }\n    }\n": types.UnmatchedTransactionsDocument,
     "\n    query TransactionSuggestions($id: ID!) { transactionSuggestions(id: $id) { requestId why } }\n": types.TransactionSuggestionsDocument,
     "\n    mutation ImportStatement($formatId: ID!, $fileName: String!, $content: String!) {\n        importStatement(formatId: $formatId, fileName: $fileName, content: $content) { read added duplicates outgoing matched errors }\n    }\n": types.ImportStatementDocument,
     "\n    mutation MatchTransaction($id: ID!, $requestIds: [ID!]!) { matchTransaction(id: $id, requestIds: $requestIds) { id } }\n": types.MatchTransactionDocument,
@@ -189,7 +189,7 @@ export function graphql(source: "\n    query BankFormats {\n        bankFormats 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer }\n    }\n"): (typeof documents)["\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer }\n    }\n"];
+export function graphql(source: "\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer releasedAt }\n    }\n"): (typeof documents)["\n    query UnmatchedTransactions {\n        unmatchedTransactions { id bookedOn amount text payer releasedAt }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

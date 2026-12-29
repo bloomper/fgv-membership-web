@@ -19,6 +19,8 @@ export type TransactionRow = {
   amount: number;
   payer: string | null;
   text: string | null;
+  /** When a payment it was matched to was undone */
+  releasedAt: string | null;
   suggested: { id: string; why: string }[];
 };
 
@@ -80,6 +82,11 @@ export function TransactionsTable({ rows, options }: { rows: TransactionRow[]; o
           <div className="flex min-w-36 flex-col whitespace-normal">
             <span>{row.original.payer ?? ""}</span>
             {row.original.text && <span className="text-muted-foreground text-xs md:hidden">{row.original.text}</span>}
+            {row.original.releasedAt && (
+              <span className="text-muted-foreground text-xs">
+                {t("released", { date: formatDate(row.original.releasedAt) ?? "" })}
+              </span>
+            )}
           </div>
         ),
       },
@@ -157,6 +164,7 @@ export function TransactionsTable({ rows, options }: { rows: TransactionRow[]; o
                 id={shown.id}
                 options={options}
                 suggested={shown.suggested}
+                preselect={!shown.releasedAt}
                 onDone={() => setMatching(null)}
               />
             </>

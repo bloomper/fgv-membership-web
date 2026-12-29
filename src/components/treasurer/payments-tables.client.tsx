@@ -352,7 +352,12 @@ export function RecordedTable({ rows, today, undoable }: { rows: RecordedRow[]; 
                 {t("refund")}
               </Button>
             )}
-            {undoable && <UndoButton id={row.original.id} />}
+            {undoable && (
+              <UndoButton
+                id={row.original.id}
+                fromBank={row.original.fromBank}
+              />
+            )}
           </div>
         ),
         meta: { className: "w-20 text-right" },

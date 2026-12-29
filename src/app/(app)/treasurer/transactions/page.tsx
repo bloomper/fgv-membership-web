@@ -52,6 +52,7 @@ export default async function TransactionsPage() {
               amount: transaction.amount,
               payer: transaction.payer ?? null,
               text: transaction.text ?? null,
+              releasedAt: transaction.releasedAt ?? null,
               suggested: suggestions[index].map((suggestion) => ({ id: suggestion.requestId, why: suggestion.why })),
             }))}
           />

@@ -14,7 +14,7 @@ const BankFormatsQuery = graphql(`
 
 const UnmatchedTransactionsQuery = graphql(`
     query UnmatchedTransactions {
-        unmatchedTransactions { id bookedOn amount text payer }
+        unmatchedTransactions { id bookedOn amount text payer releasedAt }
     }
 `);
 

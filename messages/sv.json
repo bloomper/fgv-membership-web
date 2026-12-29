@@ -350,6 +350,7 @@
     "fromBank": "från banken",
     "undo": "Ångra",
     "confirmUndo": "Ångra betalningen? Den kommer att vänta på betalning igen.",
+    "confirmUndoBank": "Ångra betalningen? Den kommer att vänta på betalning igen, och inbetalningen från banken kan matchas på nytt om den inte gäller fler betalningar.",
     "exportPayments": "Exportera betalningar {year} (Excel)",
     "family": "Familjemedlemskap",
     "familyIncomplete": "familjemedlemmar saknas",
@@ -473,7 +474,7 @@
     "errors": "Filen kunde inte läsas och ingenting importerades:",
     "toTransactions": "Till inbetalningarna",
     "transactionsTitle": "Inbetalningar att matcha",
-    "transactionsIntro": "Inbetalningar som inte har kopplats till någon betalning. Koppla en inbetalning till den eller de betalningar den gäller (två medlemmar kan ha betalat tillsammans), eller avfärda den om det inte är en medlemsavgift.",
+    "transactionsIntro": "Inbetalningar som inte har kopplats till någon betalning. Koppla en inbetalning till den eller de betalningar den gäller (två medlemmar kan ha betalat tillsammans), eller avfärda den om det inte är en medlemsavgift. Ångrar du en betalning från banken kommer inbetalningen tillbaka hit.",
     "noTransactions": "Inga inbetalningar väntar på matchning.",
     "pickRequests": "Betalningar som väntar",
     "reported": "anmäld som betald",
@@ -492,6 +493,7 @@
     "amount": "Belopp",
     "payer": "Betalare",
     "text": "Text",
+    "released": "Betalningen ångrades {date}",
     "suggestions": "Förslag",
     "suggestionCount": "{count, plural, one {# förslag} other {# förslag}}",
     "matchFor": "Matcha inbetalningen på {amount}",
@@ -713,7 +715,7 @@
       },
       "BANK_CLEANUP": {
         "title": "Rensning av inbetalningar",
-        "description": "Tar bort omatchade inbetalningar efter 90 dagar, och spåren av avfärdade inbetalningar efter ett år."
+        "description": "Tar bort inbetalningar som har varit omatchade i 90 dagar, och spåren av avfärdade inbetalningar efter ett år."
       },
       "UNVERIFIED_REGISTRATIONS": {
         "title": "Obekräftade konton",
@@ -791,6 +793,7 @@
       "STATEMENT_IMPORTED": "Kontoutdrag importerat",
       "TRANSACTION_DISMISSED": "Inbetalning avfärdad",
       "TRANSACTION_MATCHED": "Inbetalning matchad",
+      "TRANSACTION_RELEASED": "Inbetalning att matcha igen",
       "USER_EDITED": "Användares uppgifter ändrade",
       "WAIVER": "Avgiftsfritt medlemskap"
     }

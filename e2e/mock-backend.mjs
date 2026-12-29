@@ -310,7 +310,7 @@ function handleGraphql(raw, res, authorization) {
   }
   if (query.includes("unmatchedTransactions")) {
     data.unmatchedTransactions = [
-      { id: "tx-1", bookedOn: "2026-11-20", amount: 200, text: "FGV26ABCD", payer: "Greta Test" },
+      { id: "tx-1", bookedOn: "2026-11-20", amount: 200, text: "FGV26ABCD", payer: "Greta Test", releasedAt: null },
     ];
   }
   if (query.includes("transactionSuggestions")) {
