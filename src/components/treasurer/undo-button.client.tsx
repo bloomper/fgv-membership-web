@@ -2,21 +2,26 @@
 
 import { useTranslations } from "next-intl";
 import { ConfirmButton } from "@bloomper/fgv-web-ui/shell/confirm-button";
-import { undoPaymentAction } from "@/app/(app)/treasurer/actions.server";
+import { undoPaymentAction, undoRefundAction } from "@/app/(app)/treasurer/actions.server";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 
-export function UndoButton({ id }: { id: string }) {
+/** Takes back a payment, or a refund, that was recorded by mistake. */
+export function UndoButton({ id, refund = false }: { id: string; refund?: boolean }) {
   const t = useTranslations("Treasurer");
   const feedback = useActionFeedback();
 
   return (
     <ConfirmButton
       label={t("undo")}
-      title={t("confirmUndo")}
+      title={refund ? t("confirmUndoRefund") : t("confirmUndo")}
       variant="ghost"
       size="sm"
       onConfirm={async () => {
-        feedback(await undoPaymentAction(id), t("undone"));
+        if (refund) {
+          feedback(await undoRefundAction(id), t("refundUndone"));
+        } else {
+          feedback(await undoPaymentAction(id), t("undone"));
+        }
       }}
     />
   );

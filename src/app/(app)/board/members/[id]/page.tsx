@@ -96,7 +96,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
               {detail.requests.map((r) => (
                 <li key={r.id}>
                   <span className="font-mono">{r.reference}</span> – {formatAmount(r.amount)} (
-                  {t("paid", { paid: r.paid })}) – {t(`requestStatus.${r.status}`)} –{" "}
+                  {t("paid", { paid: r.paid })}
+                  {r.refunded > 0 && `, ${t("refunded", { refunded: r.refunded })}`}) – {t(`requestStatus.${r.status}`)} –{" "}
                   {r.memberships.map((m) => m.year).join(", ")}
                 </li>
               ))}

@@ -77,6 +77,7 @@ function reset() {
       },
     ],
     requests: [],
+    refunds: [],
     settings: {
       swishNumber: "123 456 78 90",
       bankgiro: "123-4567",
@@ -108,6 +109,7 @@ function request(id) {
       ...r,
       payee: payee(),
       paid: r.status === "MATCHED" ? r.amount : 0,
+      refunded: 0,
       spexareName: "Greta Test",
       family: r.family ?? false,
       familyNote: null,
@@ -201,7 +203,33 @@ function handleGraphql(raw, res, authorization) {
         note: null,
         transaction: false,
         externalReference: null,
+        requestId: r.id,
+        refundable:
+          r.amount - state.refunds.filter((f) => f.requestId === r.id).reduce((sum, refund) => sum + refund.amount, 0),
+        memberships: r.memberships.map((item) => ({ ...item, status: "PAID" })),
       }));
+  }
+  if (query.includes("recordRefund(")) {
+    const input = variables.input;
+    const r = state.requests.find((candidate) => candidate.id === input.requestId);
+    const refund = {
+      id: `refund-${state.refunds.length + 1}`,
+      requestId: r.id,
+      reference: r.reference,
+      spexareName: "Greta Test",
+      refundedOn: input.refundedOn,
+      amount: input.amount,
+      note: input.note,
+      ended: r.memberships.map((item) => ({ year: item.year, lifetime: item.lifetime })),
+    };
+
+    state.refunds.push(refund);
+    data.recordRefund = { id: refund.id };
+  } else if (query.includes("undoRefund(")) {
+    state.refunds = state.refunds.filter((refund) => refund.id !== variables.id);
+    data.undoRefund = true;
+  } else if (query.includes("refunds(")) {
+    data.refunds = state.refunds;
   }
   if (query.includes("allFeeLevels")) {
     data.allFeeLevels = state.fees;

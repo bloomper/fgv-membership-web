@@ -10,8 +10,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { DataTable, type DataTableColumnDef, SortableHeader } from "@/components/data-table.client";
+import type { ChecklistOption } from "@/components/checklist.client";
 import { matchesWords, TableSearch } from "@/components/table-search.client";
 import { RecordPaymentForm } from "@/components/treasurer/record-payment-form.client";
+import { RefundForm } from "@/components/treasurer/refund-form.client";
 import { UndoButton } from "@/components/treasurer/undo-button.client";
 import { formatAmount, formatDate } from "@/utils/format";
 
@@ -38,6 +40,21 @@ export type RecordedRow = {
   amount: number;
   how: string;
   fromBank: boolean;
+  requestId: string;
+  /** What can still be paid back of what was paid for the request */
+  refundable: number;
+  /** The memberships that count and could end with a refund, each year once */
+  memberships: ChecklistOption[];
+};
+
+export type RefundRow = {
+  id: string;
+  refundedOn: string;
+  reference: string;
+  name: string;
+  amount: number;
+  ended: string;
+  note: string;
 };
 
 const STATUSES = ["REPORTED", "OPEN"] as const;
@@ -254,11 +271,13 @@ export function WaitingTable({ rows, today }: { rows: WaitingRow[]; today: strin
   );
 }
 
-/** The payments recorded this year, newest first, which can be undone until the year ends. */
-export function RecordedTable({ rows }: { rows: RecordedRow[] }) {
+/** The payments recorded in a year, newest first: they can be undone until the year ends, and refunded after it too. */
+export function RecordedTable({ rows, today, undoable }: { rows: RecordedRow[]; today: string; undoable: boolean }) {
   const t = useTranslations("Treasurer");
   const tm = useTranslations("Members");
   const [query, setQuery] = useState("");
+  const [refunding, setRefunding] = useState<string | null>(null);
+  const shown = rows.find((row) => row.id === refunding) ?? null;
   const filtered = useMemo(() => rows.filter((row) => matchesWords(query, row.reference, row.name)), [rows, query]);
   const columns = useMemo(
     (): DataTableColumnDef<RecordedRow>[] => [
@@ -321,32 +340,163 @@ export function RecordedTable({ rows }: { rows: RecordedRow[] }) {
       {
         id: "actions",
         header: () => <span className="sr-only">{t("undo")}</span>,
-        cell: ({ row }) => <UndoButton id={row.original.id} />,
+        cell: ({ row }) => (
+          <div className="flex justify-end gap-1">
+            {row.original.refundable > 0 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label={t("refundFor", { reference: row.original.reference })}
+                onClick={() => setRefunding(row.original.id)}
+              >
+                {t("refund")}
+              </Button>
+            )}
+            {undoable && <UndoButton id={row.original.id} />}
+          </div>
+        ),
         meta: { className: "w-20 text-right" },
       },
     ],
-    [t, tm]
+    [t, tm, undoable]
+  );
+
+  return (
+    <>
+      <DataTable
+        columns={columns}
+        data={filtered}
+        filtered={query.trim() !== ""}
+        initialSorting={[{ id: "paidOn", desc: true }]}
+        initialPageSize={10}
+        empty={
+          <DataEmpty
+            title={t("noneRecorded")}
+            description={null}
+          />
+        }
+      >
+        <TableSearch
+          value={query}
+          onChange={setQuery}
+          placeholder={t("searchPlaceholder")}
+        />
+      </DataTable>
+      <Dialog
+        open={shown !== null}
+        onOpenChange={(open) => !open && setRefunding(null)}
+      >
+        <DialogContent className="sm:max-w-xl">
+          {shown && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{t("refundTitle", { reference: shown.reference })}</DialogTitle>
+                <DialogDescription>
+                  {shown.name}. {t("refundIntro")}
+                </DialogDescription>
+              </DialogHeader>
+              <RefundForm
+                key={shown.id}
+                requestId={shown.requestId}
+                left={shown.refundable}
+                today={today}
+                memberships={shown.memberships}
+                onDone={() => setRefunding(null)}
+              />
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** The refunds recorded in a year, newest first. */
+export function RefundsTable({ rows, undoable }: { rows: RefundRow[]; undoable: boolean }) {
+  const t = useTranslations("Treasurer");
+  const columns = useMemo(
+    (): DataTableColumnDef<RefundRow>[] => [
+      {
+        accessorKey: "refundedOn",
+        header: ({ column }) => (
+          <SortableHeader
+            column={column}
+            sorted={column.getIsSorted()}
+            title={t("date")}
+          />
+        ),
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap tabular-nums">{formatDate(row.original.refundedOn)}</span>
+        ),
+      },
+      {
+        accessorKey: "name",
+        sortFn: "alphanumeric",
+        header: ({ column }) => (
+          <SortableHeader
+            column={column}
+            sorted={column.getIsSorted()}
+            title={t("who")}
+          />
+        ),
+        cell: ({ row }) => (
+          <div className="flex min-w-32 flex-col whitespace-normal">
+            {row.original.name}
+            <span className="text-muted-foreground font-mono text-xs">{row.original.reference}</span>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "amount",
+        header: ({ column }) => (
+          <SortableHeader
+            column={column}
+            sorted={column.getIsSorted()}
+            title={t("amountShort")}
+          />
+        ),
+        cell: ({ row }) => <span className="tabular-nums">{formatAmount(row.original.amount)}</span>,
+      },
+      {
+        accessorKey: "ended",
+        header: t("ended"),
+        cell: ({ row }) => row.original.ended || <span className="text-muted-foreground">{t("endedNone")}</span>,
+      },
+      {
+        accessorKey: "note",
+        header: t("note"),
+        cell: ({ row }) => <span className="whitespace-normal">{row.original.note}</span>,
+        meta: { className: "hidden md:table-cell" },
+      },
+      {
+        id: "actions",
+        header: () => <span className="sr-only">{t("undo")}</span>,
+        cell: ({ row }) =>
+          undoable && (
+            <UndoButton
+              id={row.original.id}
+              refund
+            />
+          ),
+        meta: { className: "w-20 text-right" },
+      },
+    ],
+    [t, undoable]
   );
 
   return (
     <DataTable
       columns={columns}
-      data={filtered}
-      filtered={query.trim() !== ""}
-      initialSorting={[{ id: "paidOn", desc: true }]}
+      data={rows}
+      filtered={false}
+      initialSorting={[{ id: "refundedOn", desc: true }]}
       initialPageSize={10}
       empty={
         <DataEmpty
-          title={t("noneRecorded")}
+          title={t("noRefunds")}
           description={null}
         />
       }
-    >
-      <TableSearch
-        value={query}
-        onChange={setQuery}
-        placeholder={t("searchPlaceholder")}
-      />
-    </DataTable>
+    />
   );
 }

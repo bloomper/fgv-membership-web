@@ -1,7 +1,7 @@
 import "server-only";
 
 import { graphql } from "@/gql";
-import type { PaymentHow } from "@/gql/graphql";
+import type { PaymentHow, RefundInput } from "@/gql/graphql";
 import { runMutation, runQuery } from "@/lib/graphql.server";
 
 // What the treasurer handles: the requests that wait for money and the payments recorded (payment.graphqls, bank.graphqls).
@@ -13,9 +13,26 @@ const WaitingRequestsQuery = graphql(`
 `);
 
 const PaymentsThisYearQuery = graphql(`
-    query PaymentsThisYear {
-        paymentsThisYear { id reference spexareName paidOn amount how note transaction }
+    query PaymentsThisYear($year: Int) {
+        paymentsThisYear(year: $year) {
+            id reference spexareName paidOn amount how note transaction requestId refundable
+            memberships { id year lifetime status }
+        }
     }
+`);
+
+const RefundsQuery = graphql(`
+    query Refunds($year: Int) {
+        refunds(year: $year) { id reference spexareName refundedOn amount note ended { year lifetime } }
+    }
+`);
+
+const RecordRefundMutation = graphql(`
+    mutation RecordRefund($input: RefundInput!) { recordRefund(input: $input) { id } }
+`);
+
+const UndoRefundMutation = graphql(`
+    mutation UndoRefund($id: ID!) { undoRefund(id: $id) }
 `);
 
 const RecordPaymentMutation = graphql(`
@@ -36,8 +53,22 @@ export async function getWaitingRequests() {
   return (await runQuery(WaitingRequestsQuery, {}))?.waitingPaymentRequests ?? [];
 }
 
-export async function getPaymentsThisYear() {
-  return (await runQuery(PaymentsThisYearQuery, {}))?.paymentsThisYear ?? [];
+/** The payments recorded in a year. */
+export async function getRecordedPayments(year: number) {
+  return (await runQuery(PaymentsThisYearQuery, { year }))?.paymentsThisYear ?? [];
+}
+
+/** The refunds recorded in a year. */
+export async function getRefunds(year: number) {
+  return (await runQuery(RefundsQuery, { year }))?.refunds ?? [];
+}
+
+export async function recordRefund(input: RefundInput) {
+  await runMutation(RecordRefundMutation, { input });
+}
+
+export async function undoRefund(id: string) {
+  await runMutation(UndoRefundMutation, { id });
 }
 
 export async function recordPayment(

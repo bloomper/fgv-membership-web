@@ -24,7 +24,7 @@ const MemberDetailQuery = graphql(`
             spexare { id firstName lastName email }
             optedOut
             memberships { id year lifetime status how note }
-            requests { id reference amount paid status memberships { year } }
+            requests { id reference amount paid refunded status memberships { year } }
             emails { kind sentAt }
         }
     }
